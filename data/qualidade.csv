@@ -1,0 +1,10 @@
+modelo,label,size_gb,top1,kld,retencao,aider,status,obs
+deepseek-v4.1-flash-1017-iq1m,UD-IQ1_M,250.4,87.1,0.314,97.6,42.13,ok,
+deepseek-v4.1-flash-1017-iq2xxs,UD-IQ2_XXS,300.5,90.5,0.203,98.8,44.38,ok,
+deepseek-v4.1-flash-1017-q2kxl,UD-Q2_K_XL,334.8,91.5,0.138,99.8,,ok,
+deepseek-v4.1-flash-1017-iq3xxs,UD-IQ3_XXS,394.7,94.6,0.0625,,,ok,
+deepseek-v4.1-flash-1017-iq3s,UD-IQ3_S,423.6,96.0,0.0316,,,ok,
+deepseek-v4.1-flash-1017-q3kxl-q6,UD-Q3_K_XL + Q6,443.6,96.5,0.0204,,,ok,"Engram Q6_K, top-1/KL do stock MXFP8"
+deepseek-v4.1-flash-1017-q4kxl-q6,UD-Q4_K_XL + Q6,459.2,98.2,0.009,,,ok,"Engram Q6_K, top-1/KL do stock MXFP8"
+deepseek-v4.1-flash-1017-q8kxl-q6,UD-Q8_K_XL + Q6,466.9,98.5,0.00476,,,instavel,"CUDA illegal access, CSV invalido"
+deepseek-v4.1-flash-1017-iq1s,UD-IQ1_S,233.0,82.8,0.457,95.3,36.52,nao_testado,

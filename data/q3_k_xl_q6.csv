@@ -1,0 +1,341 @@
+﻿timestamp,run_id,question_id,category,effort,model,prompt_tokens,completion_tokens,reasoning_tokens,answer_tokens,ttft_s,wall_s,decode_tps,total_tps,prefill_tps,finish_reason,answer_chars,question,answer,reasoning_preview,error
+2026-11-22T15:31:39,20261122-153131,1_chat_curto,chat,none,deepseek-v4.1-flash-1017-q3kxl-q6,26,41,0,41,2.429,6.203,10.9,6.61,10.7,stop,168,"Responda em uma única frase, em português: o que é computação em nuvem?","Computação em nuvem é a entrega de recursos computacionais (como servidores, armazenamento, software e redes) pela internet, sob demanda e com pagamento conforme o uso.",,
+2026-11-22T15:31:42,20261122-153131,1_chat_curto,chat,none,deepseek-v4.1-flash-1017-q3kxl-q6,26,49,0,49,0.049,2.536,19.7,19.32,21.1,stop,195,"Responda em uma única frase, em português: o que é computação em nuvem?","Computação em nuvem é a entrega de serviços de computação — como servidores, armazenamento, bancos de dados, redes, software e análise — pela internet, sob demanda e com pagamento conforme o uso.",,
+2026-11-22T15:31:44,20261122-153131,1_chat_curto,chat,none,deepseek-v4.1-flash-1017-q3kxl-q6,26,49,0,49,0.051,2.032,24.7,24.11,20.3,stop,195,"Responda em uma única frase, em português: o que é computação em nuvem?","Computação em nuvem é a entrega de serviços de computação — como servidores, armazenamento, bancos de dados, redes, software e análise — pela internet, sob demanda e com pagamento conforme o uso.",,
+2026-11-22T15:32:25,20261122-153131,2_matematica,raciocinio,high,deepseek-v4.1-flash-1017-q3kxl-q6,128,353,136,217,10.596,40.816,11.7,8.65,12.1,stop,588,"Um tanque tem duas torneiras. A primeira enche o tanque em 6 horas e a segunda em 4 horas. Há também um ralo que esvazia o tanque cheio em 12 horas. Se as duas torneiras e o ralo forem abertos ao mesmo tempo com o tanque vazio, em quanto tempo o tanque ficará cheio? Mostre o raciocínio e dê a resposta final.","A primeira torneira enche \( \frac{1}{6} \) do tanque por hora.
+
+A segunda torneira enche \( \frac{1}{4} \) do tanque por hora.
+
+O ralo esvazia \( \frac{1}{12} \) do tanque por hora.
+
+Com tudo aberto, a taxa líquida de enchimento é:
+
+\[
+\frac{1}{6}+\frac{1}{4}-\frac{1}{12}
+\]
+
+Colocando em denominador comum \(12\):
+
+\[
+\frac{2}{12}+\frac{3}{12}-\frac{1}{12}
+=
+\frac{4}{12}
+=
+\frac{1}{3}
+\]
+
+Ou seja, o tanque enche \( \frac{1}{3} \) por hora. Portanto, para encher o tanque inteiro:
+
+\[
+\frac{1}{\frac{1}{3}}=3 \text{ horas}
+\]
+
+**Resposta final: o tanque ficará cheio em \(3\) horas.**","We need answer in Portuguese. Need show reasoning. Need solve rates. First fills 1/6 tank/hour. Second 1/4. Drain empties 1/12. Net = 1/6+1/4-1/12. Common 12: 2+3-1=4/12=1/3 tank/hour. Time =3 hours. Need maybe mention if drain open from empty? It can only drain water present; but rate model assumes simultaneous net. Since fill rate > drain, starts filling. At empty, drain cannot remove more than exists, but net positive immediately. Standard. Answer 3h. Need concise.",
+2026-11-22T15:32:48,20261122-153131,2_matematica,raciocinio,high,deepseek-v4.1-flash-1017-q3kxl-q6,128,358,102,256,0.145,23.343,15.4,15.34,7.1,stop,686,"Um tanque tem duas torneiras. A primeira enche o tanque em 6 horas e a segunda em 4 horas. Há também um ralo que esvazia o tanque cheio em 12 horas. Se as duas torneiras e o ralo forem abertos ao mesmo tempo com o tanque vazio, em quanto tempo o tanque ficará cheio? Mostre o raciocínio e dê a resposta final.","Vamos calcular a vazão de cada componente em relação ao tanque por hora:
+
+- Primeira torneira: enche \( \frac{1}{6} \) do tanque por hora.
+- Segunda torneira: enche \( \frac{1}{4} \) do tanque por hora.
+- Ralo: esvazia \( \frac{1}{12} \) do tanque por hora.
+
+Com tudo aberto ao mesmo tempo, a vazão líquida é:
+
+\[
+\frac{1}{6} + \frac{1}{4} - \frac{1}{12}
+\]
+
+Colocando tudo com denominador 12:
+
+\[
+\frac{2}{12} + \frac{3}{12} - \frac{1}{12} = \frac{4}{12} = \frac{1}{3}
+\]
+
+Ou seja, o tanque enche \( \frac{1}{3} \) por hora. Portanto, para encher o tanque inteiro, serão necessárias:
+
+\[
+\frac{1}{\frac{1}{3}} = 3 \text{ horas}
+\]
+
+**Resposta final: o tanque ficará cheio em 3 horas.**","We need answer in Portuguese. Need show reasoning. Need be careful rates. Torneira1 fills 1/6 tank/hour. Torneira2 1/4. Ralo empties 1/12. Net = 1/6+1/4-1/12. Common 12: 2+3-1=4/12=1/3 tank/hour. Time =3 hours. Need maybe mention if ralo can remove while filling, yes. Final.",
+2026-11-22T15:33:29,20261122-153131,2_matematica,raciocinio,high,deepseek-v4.1-flash-1017-q3kxl-q6,128,528,305,223,0.165,40.484,13.1,13.04,6.1,stop,607,"Um tanque tem duas torneiras. A primeira enche o tanque em 6 horas e a segunda em 4 horas. Há também um ralo que esvazia o tanque cheio em 12 horas. Se as duas torneiras e o ralo forem abertos ao mesmo tempo com o tanque vazio, em quanto tempo o tanque ficará cheio? Mostre o raciocínio e dê a resposta final.","A primeira torneira enche \( \frac{1}{6} \) do tanque por hora.
+
+A segunda torneira enche \( \frac{1}{4} \) do tanque por hora.
+
+O ralo esvazia \( \frac{1}{12} \) do tanque por hora.
+
+Com tudo aberto ao mesmo tempo, a taxa líquida de enchimento é:
+
+\[
+\frac{1}{6}+\frac{1}{4}-\frac{1}{12}
+\]
+
+Colocando em denominador comum \(12\):
+
+\[
+\frac{2}{12}+\frac{3}{12}-\frac{1}{12}
+=
+\frac{4}{12}
+=
+\frac{1}{3}
+\]
+
+Ou seja, o tanque enche \( \frac{1}{3} \) por hora. Portanto, para encher 1 tanque inteiro:
+
+\[
+\text{tempo}=\frac{1}{1/3}=3\text{ horas}
+\]
+
+**Resposta final: o tanque ficará cheio em \(3\) horas.**","We need answer in Portuguese. Need show reasoning. Need be careful rates. First fills 1/6 tank/hour. Second 1/4. Drain empties 1/12. Net = 1/6+1/4-1/12. Common 12: 2+3-1=4/12=1/3 tank/hour. Time =3 hours. Need maybe mention if drain open from empty? Physically drain only removes water when present, but net positive and starts empty; rate model works? At t=0 no water, drain cannot remove, but as soon as water accumulates, drain removes at rate 1/12 if water level? Usually assume constant rate. Ho",
+2026-11-22T15:34:25,20261122-153131,3_codigo,codigo,none,deepseek-v4.1-flash-1017-q3kxl-q6,63,512,0,512,6.294,56.733,10.2,9.02,10.0,length,1466,"Escreva uma função Python chamada merge_sorted(a, b) que recebe duas listas de inteiros já ordenadas e devolve uma única lista ordenada, sem usar sorted() nem sort(). Inclua 3 casos de teste com assert e explique a complexidade.","# Função `merge_sorted`
+
+```python
+def merge_sorted(a, b):
+    """"""
+    Intercala duas listas já ordenadas em uma única lista ordenada.
+    Não usa sorted() nem sort().
+    """"""
+    resultado = []
+    i = j = 0
+
+    # Enquanto houver elementos nas duas listas, compara e escolhe o menor
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            resultado.append(a[i])
+            i += 1
+        else:
+            resultado.append(b[j])
+            j += 1
+
+    # Anexa o restante da lista que ainda tiver elementos
+    if i < len(a):
+        resultado.extend(a[i:])
+    if j < len(b):
+        resultado.extend(b[j:])
+
+    return resultado
+```
+
+## Casos de teste
+
+```python
+# 1) Listas com elementos intercalados
+assert merge_sorted([1, 3, 5], [2, 4, 6]) == [1, 2, 3, 4, 5, 6]
+
+# 2) Uma lista vazia
+assert merge_sorted([], [1, 2, 3]) == [1, 2, 3]
+assert merge_sorted([1, 2, 3], []) == [1, 2, 3]
+
+# 3) Elementos repetidos e listas de tamanhos diferentes
+assert merge_sorted([1, 2, 2, 7], [2, 3, 8, 9, 10]) == [1, 2, 2, 2, 3, 7, 8, 9, 10]
+```
+
+## Explicação da complexidade
+
+Sejam `n = len(a)` e `m = len(b)`.
+
+- **Tempo: O(n + m)** — cada iteração do `while` avança `i` ou `j` em 1, e o laço executa no máximo `n + m` vezes. Os `extend` finais copiam o restante em tempo proporcional ao que sobra, totalizando O(n + m).
+- **Espaço: O(n + m)** — a lista `resultado` armazena todos os elementos das duas entradas. Se contarmos apenas espaço auxiliar além da",,
+2026-11-22T15:35:12,20261122-153131,3_codigo,codigo,none,deepseek-v4.1-flash-1017-q3kxl-q6,63,512,0,512,0.204,46.773,11.0,10.95,5.0,length,1484,"Escreva uma função Python chamada merge_sorted(a, b) que recebe duas listas de inteiros já ordenadas e devolve uma única lista ordenada, sem usar sorted() nem sort(). Inclua 3 casos de teste com assert e explique a complexidade.","# Função `merge_sorted`
+
+```python
+def merge_sorted(a, b):
+    """"""
+    Intercala duas listas já ordenadas em uma única lista ordenada.
+    Não usa sorted() nem sort().
+    """"""
+    resultado = []
+    i = j = 0
+
+    # Enquanto houver elementos nas duas listas, compara e adiciona o menor
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            resultado.append(a[i])
+            i += 1
+        else:
+            resultado.append(b[j])
+            j += 1
+
+    # Adiciona o restante de a (se houver)
+    while i < len(a):
+        resultado.append(a[i])
+        i += 1
+
+    # Adiciona o restante de b (se houver)
+    while j < len(b):
+        resultado.append(b[j])
+        j += 1
+
+    return resultado
+```
+
+## Casos de teste com `assert`
+
+```python
+# Caso 1: listas típicas intercaladas
+assert merge_sorted([1, 3, 5], [2, 4, 6]) == [1, 2, 3, 4, 5, 6]
+
+# Caso 2: uma lista vazia
+assert merge_sorted([], [1, 2, 3]) == [1, 2, 3]
+assert merge_sorted([1, 2, 3], []) == [1, 2, 3]
+
+# Caso 3: elementos repetidos e tamanhos diferentes
+assert merge_sorted([1, 1, 4, 9], [1, 2, 3, 10, 11]) == [1, 1, 1, 2, 3, 4, 9, 10, 11]
+
+print(""Todos os testes passaram!"")
+```
+
+## Explicação da complexidade
+
+Sejam `n = len(a)` e `m = len(b)`.
+
+- **Tempo: O(n + m)** — cada elemento das duas listas é visitado **exatamente uma vez**. O laço principal avança `i` ou `j` a cada iteração, e os laços finais apenas copiam o restante. Não há comparações repetidas nem ordenação adicional.
+- **Espaço",,
+2026-11-22T15:35:59,20261122-153131,3_codigo,codigo,none,deepseek-v4.1-flash-1017-q3kxl-q6,63,512,0,512,0.214,47.197,10.9,10.85,4.7,length,1481,"Escreva uma função Python chamada merge_sorted(a, b) que recebe duas listas de inteiros já ordenadas e devolve uma única lista ordenada, sem usar sorted() nem sort(). Inclua 3 casos de teste com assert e explique a complexidade.","# Função `merge_sorted`
+
+```python
+def merge_sorted(a, b):
+    """"""
+    Intercala duas listas já ordenadas em uma única lista ordenada.
+    Não usa sorted() nem sort().
+    """"""
+    resultado = []
+    i = j = 0
+
+    # Enquanto houver elementos nas duas listas
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            resultado.append(a[i])
+            i += 1
+        else:
+            resultado.append(b[j])
+            j += 1
+
+    # Anexa o restante da lista que ainda tiver elementos
+    if i < len(a):
+        resultado.extend(a[i:])
+    if j < len(b):
+        resultado.extend(b[j:])
+
+    return resultado
+```
+
+## Casos de teste
+
+```python
+# Caso 1: listas intercaladas
+assert merge_sorted([1, 3, 5], [2, 4, 6]) == [1, 2, 3, 4, 5, 6]
+
+# Caso 2: uma lista vazia
+assert merge_sorted([], [1, 2, 3]) == [1, 2, 3]
+assert merge_sorted([1, 2, 3], []) == [1, 2, 3]
+
+# Caso 3: elementos repetidos e tamanhos diferentes
+assert merge_sorted([1, 1, 4, 9], [1, 2, 3, 10, 11]) == [1, 1, 1, 2, 3, 4, 9, 10, 11]
+
+print(""Todos os testes passaram!"")
+```
+
+## Explicação da complexidade
+
+Sejam `n = len(a)` e `m = len(b)`.
+
+- **Tempo: O(n + m)** — o laço `while` avança `i` ou `j` a cada iteração, e no máximo percorre todos os elementos das duas listas uma única vez. O `extend` final também é linear no restante. Não há comparações repetidas nem ordenação, então é ótimo para esse problema (é o passo de ""merge"" do *merge sort*).
+
+- **Espaço: O(n + m)** — criamos uma nova lista `",,
+2026-11-22T15:36:37,20261122-153131,4_prosa_longa,prosa,none,deepseek-v4.1-flash-1017-q3kxl-q6,44,504,0,504,5.558,37.458,15.8,13.46,7.9,stop,2139,Escreva um texto corrido em português com aproximadamente 300 palavras sobre os impactos da inteligência artificial na medicina diagnóstica. Não use listas; use parágrafos.,"A inteligência artificial (IA) tem transformado profundamente a medicina diagnóstica, oferecendo ferramentas que ampliam a precisão e a velocidade na identificação de doenças. Por meio de algoritmos de aprendizado de máquina, sistemas computacionais são capazes de analisar grandes volumes de dados clínicos, como imagens de radiologia, exames laboratoriais e registros eletrônicos de saúde, detectando padrões sutis que muitas vezes passam despercebidos aos olhos humanos. Na radiologia, por exemplo, a IA já auxilia na identificação precoce de nódulos pulmonares, lesões mamográficas e alterações neurológicas, contribuindo para diagnósticos mais rápidos e tratamentos iniciados em estágios menos avançados.
+
+Além disso, a IA tem papel relevante na medicina personalizada, ao integrar informações genômicas, histórico clínico e dados de estilo de vida para sugerir diagnósticos mais individualizados. Sistemas de apoio à decisão clínica conseguem cruzar sintomas e resultados de exames com bases de conhecimento atualizadas, reduzindo erros diagnósticos e otimizando o fluxo de trabalho dos profissionais de saúde. Em áreas com escassez de especialistas, como a análise de imagens de retina ou a triagem de doenças cardiovasculares, essas tecnologias podem democratizar o acesso a avaliações especializadas, especialmente em regiões remotas.
+
+No entanto, os impactos positivos vêm acompanhados de desafios importantes. A qualidade dos diagnósticos por IA depende da qualidade e da representatividade dos dados utilizados no treinamento, o que levanta preocupações sobre vieses algorítmicos e equidade no atendimento. Questões relacionadas à privacidade dos pacientes, à transparência dos modelos e à responsabilidade legal também exigem atenção. Além disso, a IA não substitui o julgamento clínico: ela deve ser vista como uma ferramenta complementar, cuja eficácia depende da supervisão médica e da integração cuidadosa aos protocolos assistenciais. Assim, o avanço da IA na medicina diagnóstica representa uma oportunidade significativa para melhorar desfechos clínicos, desde que acompanhado de rigor ético, regulatório e educacional.",,
+2026-11-22T15:37:03,20261122-153131,4_prosa_longa,prosa,none,deepseek-v4.1-flash-1017-q3kxl-q6,44,498,0,498,0.143,26.217,19.1,19.0,7.3,stop,2139,Escreva um texto corrido em português com aproximadamente 300 palavras sobre os impactos da inteligência artificial na medicina diagnóstica. Não use listas; use parágrafos.,"A inteligência artificial (IA) tem revolucionado a medicina diagnóstica, trazendo avanços significativos na precisão e na velocidade das análises clínicas. Por meio de algoritmos de aprendizado de máquina, sistemas computacionais são capazes de identificar padrões em exames de imagem, como radiografias, tomografias e ressonâncias magnéticas, muitas vezes com desempenho comparável ou superior ao de especialistas humanos. Essa capacidade permite a detecção precoce de doenças como câncer, doenças cardiovasculares e neurodegenerativas, o que amplia as chances de tratamento eficaz e melhora o prognóstico dos pacientes.
+
+Além disso, a IA contribui para a redução de erros diagnósticos, um problema recorrente na prática médica. Ao analisar grandes volumes de dados clínicos e laboratoriais, os sistemas inteligentes podem cruzar informações de diferentes fontes e sugerir hipóteses diagnósticas mais consistentes, servindo como ferramenta de apoio à decisão médica. Isso é especialmente relevante em áreas com escassez de profissionais especializados, como regiões remotas ou sistemas de saúde sobrecarregados, onde a tecnologia pode democratizar o acesso a diagnósticos de qualidade.
+
+Outro impacto importante está na otimização do tempo. A automação de tarefas repetitivas, como a triagem inicial de exames, libera os profissionais de saúde para se dedicarem a casos mais complexos e ao contato direto com os pacientes. Isso não apenas aumenta a eficiência dos serviços, mas também pode reduzir filas de espera e custos operacionais. No entanto, é fundamental destacar que a IA não substitui o julgamento clínico humano; ela atua como uma ferramenta complementar, e sua implementação exige rigorosos critérios de validação, transparência algorítmica e considerações éticas, especialmente em relação à privacidade dos dados e à equidade no acesso.
+
+Portanto, os impactos da inteligência artificial na medicina diagnóstica são profundos e promissores, mas demandam uma abordagem equilibrada, que una inovação tecnológica, supervisão médica e políticas públicas adequadas para garantir benefícios seguros e equitativos a toda a sociedade.",,
+2026-11-22T15:37:30,20261122-153131,4_prosa_longa,prosa,none,deepseek-v4.1-flash-1017-q3kxl-q6,44,512,0,512,0.154,27.33,18.8,18.73,6.6,length,2170,Escreva um texto corrido em português com aproximadamente 300 palavras sobre os impactos da inteligência artificial na medicina diagnóstica. Não use listas; use parágrafos.,"A inteligência artificial (IA) tem revolucionado a medicina diagnóstica, trazendo avanços significativos na precisão e na velocidade das análises clínicas. Por meio de algoritmos de aprendizado de máquina, sistemas computacionais são capazes de interpretar imagens médicas, como radiografias, tomografias e ressonâncias magnéticas, com um nível de detalhamento que, em muitos casos, supera o desempenho humano. Essa capacidade permite a detecção precoce de doenças como câncer, doenças cardiovasculares e neurológicas, o que é crucial para o sucesso dos tratamentos e para a redução da mortalidade. Além disso, a IA auxilia na análise de grandes volumes de dados laboratoriais e genômicos, identificando padrões que seriam impossíveis de serem percebidos manualmente, o que contribui para diagnósticos mais personalizados e eficazes.
+
+Outro impacto importante está na otimização do fluxo de trabalho nos serviços de saúde. Com a automação de tarefas repetitivas e a triagem inicial de exames, os profissionais de saúde podem dedicar mais tempo a casos complexos e ao atendimento direto aos pacientes. Isso não apenas aumenta a eficiência dos sistemas de saúde, mas também reduz a sobrecarga dos médicos e minimiza erros humanos decorrentes de fadiga ou falta de atenção. Em regiões com escassez de especialistas, a IA surge como uma ferramenta democrática, permitindo que comunidades remotas tenham acesso a diagnósticos de alta qualidade por meio de plataformas de telemedicina e sistemas automatizados.
+
+No entanto, a implementação da IA na medicina diagnóstica também apresenta desafios éticos e práticos. A dependência excessiva de algoritmos pode levar a decisões equivocadas caso os dados de treinamento sejam enviesados ou incompletos, reforçando desigualdades existentes. Além disso, questões relacionadas à privacidade dos dados dos pacientes e à transparência dos modelos de IA precisam ser cuidadosamente regulamentadas. A integração da tecnologia exige uma abordagem colaborativa entre médicos, desenvolvedores e órgãos reguladores, garantindo que a IA seja uma aliada e não uma substituta do julgamento clínico. Assim, embora os benefícios sejam promissores",,
+2026-11-22T15:37:53,20261122-153131,5_contexto_json,contexto+json,none,deepseek-v4.1-flash-1017-q3kxl-q6,517,59,0,59,15.508,22.382,8.6,2.64,33.4,stop,177,"Leia o relatório e responda APENAS com um JSON válido, sem markdown, com as chaves: data_incidente, sistema, duracao_minutos, causa_raiz, impacto_clientes. RELATÓRIO:
+
+Em 12/03/2026, entre 14h08 e 14h55, o sistema gateway-pagamentos ficou
+indisponível para os clientes da região Sudeste. A causa raiz foi a expiração
+do certificado TLS do balanceador de entrada. Durante os 47 minutos de
+indisponibilidade, 3.812 clientes receberam erro 502. Nenhum dado foi perdido.
+
+O plantão foi acionado às 14h12 pelo alerta de taxa de erro. A equipe
+identificou o certificado vencido às 14h26 e emitiu um novo, mas a propagação
+DNS atrasou a volta do serviço para 14h55. O relatório pós-incidente apontou
+três falhas: a renovação automática estava desabilitada desde fevereiro, o
+monitoramento de expiração não cobria o novo balanceador e o runbook não
+mencionava o provedor atual.
+
+A diretoria pediu um plano de ação em 30 dias: reativar a renovação, criar
+alerta 30 dias antes do vencimento, revisar o runbook e testar failover a cada
+trimestre. O incidente foi classificado como severidade 2, sem impacto
+financeiro direto, mas com impacto reputacional moderado.
+
+O atendimento registrou 214 reclamações e 1.097 contatos. O abandono do
+checkout subiu de 4,1% para 19,7% e o NPS caiu 11 pontos. A empresa emitiu
+comunicado às 16h20 e isentou tarifas por 24 horas. A segurança revisou os
+logs e não encontrou acesso indevido; o certificado antigo foi revogado às
+15h02. O novo certificado vale 90 dias e a chave privada tem rotação a cada
+30 dias. O relatório final foi assinado em 18/03/2026 e o plano é acompanhado
+semanalmente.
+","{""data_incidente"":""12/03/2026"",""sistema"":""gateway-pagamentos"",""duracao_minutos"":47,""causa_raiz"":""expiração do certificado TLS do balanceador de entrada"",""impacto_clientes"":3812}",,
+2026-11-22T15:37:58,20261122-153131,5_contexto_json,contexto+json,none,deepseek-v4.1-flash-1017-q3kxl-q6,517,68,0,68,0.095,5.278,13.1,12.88,10.8,stop,208,"Leia o relatório e responda APENAS com um JSON válido, sem markdown, com as chaves: data_incidente, sistema, duracao_minutos, causa_raiz, impacto_clientes. RELATÓRIO:
+
+Em 12/03/2026, entre 14h08 e 14h55, o sistema gateway-pagamentos ficou
+indisponível para os clientes da região Sudeste. A causa raiz foi a expiração
+do certificado TLS do balanceador de entrada. Durante os 47 minutos de
+indisponibilidade, 3.812 clientes receberam erro 502. Nenhum dado foi perdido.
+
+O plantão foi acionado às 14h12 pelo alerta de taxa de erro. A equipe
+identificou o certificado vencido às 14h26 e emitiu um novo, mas a propagação
+DNS atrasou a volta do serviço para 14h55. O relatório pós-incidente apontou
+três falhas: a renovação automática estava desabilitada desde fevereiro, o
+monitoramento de expiração não cobria o novo balanceador e o runbook não
+mencionava o provedor atual.
+
+A diretoria pediu um plano de ação em 30 dias: reativar a renovação, criar
+alerta 30 dias antes do vencimento, revisar o runbook e testar failover a cada
+trimestre. O incidente foi classificado como severidade 2, sem impacto
+financeiro direto, mas com impacto reputacional moderado.
+
+O atendimento registrou 214 reclamações e 1.097 contatos. O abandono do
+checkout subiu de 4,1% para 19,7% e o NPS caiu 11 pontos. A empresa emitiu
+comunicado às 16h20 e isentou tarifas por 24 horas. A segurança revisou os
+logs e não encontrou acesso indevido; o certificado antigo foi revogado às
+15h02. O novo certificado vale 90 dias e a chave privada tem rotação a cada
+30 dias. O relatório final foi assinado em 18/03/2026 e o plano é acompanhado
+semanalmente.
+","{""data_incidente"":""12/03/2026"",""sistema"":""gateway-pagamentos"",""duracao_minutos"":47,""causa_raiz"":""expiração do certificado TLS do balanceador de entrada"",""impacto_clientes"":""3.812 clientes receberam erro 502""}",,
+2026-11-22T15:38:02,20261122-153131,5_contexto_json,contexto+json,none,deepseek-v4.1-flash-1017-q3kxl-q6,517,59,0,59,0.09,3.721,16.2,15.85,11.4,stop,177,"Leia o relatório e responda APENAS com um JSON válido, sem markdown, com as chaves: data_incidente, sistema, duracao_minutos, causa_raiz, impacto_clientes. RELATÓRIO:
+
+Em 12/03/2026, entre 14h08 e 14h55, o sistema gateway-pagamentos ficou
+indisponível para os clientes da região Sudeste. A causa raiz foi a expiração
+do certificado TLS do balanceador de entrada. Durante os 47 minutos de
+indisponibilidade, 3.812 clientes receberam erro 502. Nenhum dado foi perdido.
+
+O plantão foi acionado às 14h12 pelo alerta de taxa de erro. A equipe
+identificou o certificado vencido às 14h26 e emitiu um novo, mas a propagação
+DNS atrasou a volta do serviço para 14h55. O relatório pós-incidente apontou
+três falhas: a renovação automática estava desabilitada desde fevereiro, o
+monitoramento de expiração não cobria o novo balanceador e o runbook não
+mencionava o provedor atual.
+
+A diretoria pediu um plano de ação em 30 dias: reativar a renovação, criar
+alerta 30 dias antes do vencimento, revisar o runbook e testar failover a cada
+trimestre. O incidente foi classificado como severidade 2, sem impacto
+financeiro direto, mas com impacto reputacional moderado.
+
+O atendimento registrou 214 reclamações e 1.097 contatos. O abandono do
+checkout subiu de 4,1% para 19,7% e o NPS caiu 11 pontos. A empresa emitiu
+comunicado às 16h20 e isentou tarifas por 24 horas. A segurança revisou os
+logs e não encontrou acesso indevido; o certificado antigo foi revogado às
+15h02. O novo certificado vale 90 dias e a chave privada tem rotação a cada
+30 dias. O relatório final foi assinado em 18/03/2026 e o plano é acompanhado
+semanalmente.
+","{""data_incidente"":""12/03/2026"",""sistema"":""gateway-pagamentos"",""duracao_minutos"":47,""causa_raiz"":""expiração do certificado TLS do balanceador de entrada"",""impacto_clientes"":3812}",,
