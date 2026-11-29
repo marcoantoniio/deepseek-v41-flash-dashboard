@@ -329,10 +329,6 @@ with tab_overview:
         )
         fig.update_traces(textposition="outside")
         st.plotly_chart(fig, width="stretch")
-        st.caption(
-            "Decode médio = tokens/s durante a geração, sem contar o tempo de leitura do prompt. "
-            "A barra “A quente” é o regime estável, “A frio” é a 1ª rodada."
-        )
 
     with right:
         st.subheader("Distribuição por modelo e rodada")
@@ -358,10 +354,6 @@ with tab_overview:
         )
         fig.update_xaxes(tickangle=-25)
         st.plotly_chart(fig, width="stretch")
-        st.caption(
-            "Cada modelo tem duas caixas: a fria (5 requisições, 1ª rodada) e a "
-            "quente (10, 2ª/3ª). O boxplot agrega as 5 perguntas dentro de cada regime."
-        )
 
     st.divider()
     st.subheader("Tamanho × velocidade × qualidade")
@@ -397,21 +389,10 @@ with tab_overview:
             margin=dict(l=10, r=10, t=10, b=10),
         )
         st.plotly_chart(fig, width="stretch")
-        st.caption(
-            "Como ler: eixo X = tamanho no disco, eixo Y = decode médio, "
-            "cor/tamanho da bolha = top-1. A tendência é inversa: modelos maiores "
-            "e mais fiéis leem mais bytes do SSD por token. O tamanho de Q3/Q4 é "
-            "o do build com Engram Q6_K."
-        )
     else:
         st.info("Sem dados de qualidade para os filtros atuais.")
 
     st.subheader("TTFT × decode")
-    st.caption(
-        "TTFT = tempo até o primeiro token. O gráfico tem dois regimes: a 1ª "
-        "rodada (fria, TTFT de segundos) e a 2ª/3ª (quente, TTFT de dezenas de "
-        "ms). O vão entre eles é o cache de prompt, não uma falha do gráfico."
-    )
     cold = filtered[~filtered["quente"]].copy()
     warm = filtered[filtered["quente"]].copy()
     cols = st.columns(2)
@@ -506,30 +487,6 @@ with tab_questions:
     )
     st.plotly_chart(fig, width="stretch")
 
-    st.subheader("Motivo de término")
-    finish = (
-        filtered.groupby(["label", "finish_reason"], as_index=False)
-        .size()
-        .rename(columns={"size": "n"})
-    )
-    fig = px.bar(
-        finish,
-        x="label",
-        y="n",
-        color="finish_reason",
-        barmode="stack",
-        color_discrete_sequence=["#00C2A8", "#EF5B5B", "#F5A623", "#8b93a7"],
-        labels={"label": "", "n": "requisições", "finish_reason": "finish_reason"},
-    )
-    fig.update_layout(
-        template="plotly_dark",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=10, r=10, t=10, b=10),
-    )
-    fig.update_xaxes(tickangle=-25)
-    st.plotly_chart(fig, width="stretch")
-    st.caption("`length` = bateu no teto de `max_tokens`, `stop` = terminou sozinho.")
 
 # ---------------- Qualidade × velocidade ----------------
 
