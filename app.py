@@ -70,7 +70,7 @@ TEXT = "#E8ECF3"
 MUTED = "#A3ACBE"
 WARM = "#2DD4BF"
 COLD = "#F87171"
-MEAN_BAR = "#3A5FA8"
+MEAN_BAR = "#4F8BF9"
 SEQ_SCALE = ["#14213D", "#1E4E8C", "#2F7DE1", "#38BDF8", "#99F6E4"]
 
 _axis = dict(
@@ -448,7 +448,8 @@ with tab_overview:
 
     # Modelos do mais rápido (topo) ao mais lento nos gráficos horizontais.
     y_order = summary["label"].tolist()[::-1]
-    row_height = 360
+    labels_speed = summary["label"].tolist()
+    row_height = 420
 
     with st.container(border=True):
         card_title("Tamanho × velocidade × qualidade")
@@ -497,44 +498,32 @@ with tab_overview:
     with col_speed:
         card_title("Decode por modelo")
         chart_legend([
-            ("■", MEAN_BAR, "Média"), ("│", TEXT, "Mediana"),
-            ("◆", COLD, "A frio (1ª)"), ("●", WARM, "A quente (2ª/3ª)"),
+            ("■", MEAN_BAR, "Média"), ("■", "#A5C3FC", "Mediana"),
+            ("■", WARM, "A quente (2ª/3ª)"), ("■", COLD, "A frio (1ª)"),
         ])
         fig = go.Figure()
-        fig.add_bar(
-            y=summary["label"],
-            x=summary["decode_media"],
-            orientation="h",
-            name="Média",
-            marker=dict(color=MEAN_BAR, line=dict(width=0)),
-            text=summary["decode_media"].map(lambda v: f"{v:.1f}"),
-            textposition="inside",
-            insidetextanchor="start",
-            textfont=dict(size=11, color=TEXT),
-            hovertemplate="%{x:.1f}",
-        )
-        for col, name, color, symbol in (
-            ("decode_mediana", "Mediana", TEXT, "line-ns"),
-            ("decode_frio", "A frio (1ª)", COLD, "diamond"),
-            ("decode_quente", "A quente (2ª/3ª)", WARM, "circle"),
+        for col, name, color in (
+            ("decode_media", "Média", MEAN_BAR),
+            ("decode_mediana", "Mediana", "#A5C3FC"),
+            ("decode_quente", "A quente (2ª/3ª)", WARM),
+            ("decode_frio", "A frio (1ª)", COLD),
         ):
-            fig.add_scatter(
+            fig.add_bar(
                 y=summary["label"],
                 x=summary[col],
-                mode="markers",
+                orientation="h",
                 name=name,
-                marker=dict(
-                    color=color, symbol=symbol, size=11 if symbol == "line-ns" else 9,
-                    line=dict(width=2 if symbol == "line-ns" else 1, color=color if symbol == "line-ns" else SURFACE),
-                ),
-                hovertemplate="%{x:.1f}",
+                marker=dict(color=color, line=dict(width=0)),
+                hovertemplate="%{x:.1f} tok/s<extra></extra>",
             )
         fig.update_yaxes(categoryorder="array", categoryarray=y_order, showline=False, showgrid=False, ticklabelstandoff=6)
         fig.update_xaxes(title_text="tokens/s", rangemode="tozero")
         show(
             fig,
             height=row_height,
-            bargap=0.35,
+            barmode="group",
+            bargap=0.26,
+            bargroupgap=0.06,
             hovermode="y unified",
             showlegend=False,
             margin=dict(l=8, r=8, t=16, b=8),
@@ -543,24 +532,51 @@ with tab_overview:
     with col_box:
         card_title("Distribuição por modelo e rodada")
         chart_legend([("◆", COLD, "A frio (1ª)"), ("●", WARM, "A quente (2ª/3ª)")])
-        fig = px.box(
-            filtered,
-            y="label",
-            x="decode_tps",
-            color="tipo_rodada",
-            orientation="h",
-            color_discrete_map={"A frio (1ª)": COLD, "A quente (2ª/3ª)": WARM},
-            category_orders={"tipo_rodada": ["A frio (1ª)", "A quente (2ª/3ª)"]},
-            boxmode="group",
-            points="all",
-            hover_data=["question_id", "rodada", "completion_tokens"],
+        box_df = filtered.copy()
+        speed_index = {label: i for i, label in enumerate(labels_speed)}
+        box_df["y_base"] = box_df["label"].map(speed_index)
+
+        fig = go.Figure()
+        for round_label, color, symbol, box_off, point_off in (
+            ("A frio (1ª)", COLD, "diamond", -0.16, -0.40),
+            ("A quente (2ª/3ª)", WARM, "circle", 0.16, 0.40),
+        ):
+            subset = box_df[box_df["tipo_rodada"] == round_label]
+            if subset.empty:
+                continue
+            fig.add_trace(
+                go.Box(
+                    x=subset["decode_tps"],
+                    y=subset["y_base"] + box_off,
+                    orientation="h",
+                    name=round_label,
+                    marker_color=color,
+                    line_color=color,
+                    boxpoints=False,
+                    width=0.24,
+                    hovertemplate="%{x:.1f} tok/s<extra></extra>",
+                )
+            )
+            fig.add_trace(
+                go.Scatter(
+                    x=subset["decode_tps"],
+                    y=subset["y_base"] + point_off,
+                    mode="markers",
+                    name=round_label,
+                    showlegend=False,
+                    marker=dict(color=color, symbol=symbol, size=5, opacity=0.6),
+                    hovertemplate="%{x:.1f} tok/s<extra></extra>",
+                )
+            )
+        fig.update_yaxes(
+            autorange="reversed",
+            tickmode="array",
+            tickvals=list(range(len(labels_speed))),
+            ticktext=labels_speed,
+            showline=False,
+            showgrid=False,
+            ticklabelstandoff=6,
         )
-        fig.update_traces(
-            marker=dict(size=4, opacity=0.7), line=dict(width=1.25),
-            jitter=0.6, pointpos=0,
-        )
-        fig.update_traces(marker_symbol="diamond", selector=dict(name="A frio (1ª)"))
-        fig.update_yaxes(categoryorder="array", categoryarray=y_order, showline=False, showgrid=False, ticklabelstandoff=6)
         show(
             fig,
             height=row_height,
