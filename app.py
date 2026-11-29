@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import plotly.io as pio
 import streamlit as st
 
 # --------------------------------------------------------------------------
@@ -53,6 +54,132 @@ PALETTE = [
     "#2BD9FE", "#FF7AB6", "#A3E635", "#F97316",
 ]
 COLOR_MAP = {label: PALETTE[i % len(PALETTE)] for i, label in enumerate(FILES)}
+
+# --------------------------------------------------------------------------
+# Design: tokens, tema Plotly e CSS
+# --------------------------------------------------------------------------
+
+FONT_STACK = (
+    '-apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, '
+    '"Helvetica Neue", Arial, "Noto Sans", sans-serif'
+)
+SURFACE = "#151A24"
+BORDER = "rgba(255,255,255,0.08)"
+GRID = "rgba(255,255,255,0.06)"
+TEXT = "#E8ECF3"
+MUTED = "#A3ACBE"
+WARM = "#2DD4BF"
+COLD = "#F87171"
+SEQ_SCALE = ["#14213D", "#1E4E8C", "#2F7DE1", "#38BDF8", "#99F6E4"]
+
+_axis = dict(
+    gridcolor=GRID,
+    zeroline=False,
+    showline=True,
+    linecolor=BORDER,
+    ticks="",
+    automargin=True,
+    title_font=dict(size=12, color=MUTED),
+    tickfont=dict(size=12, color=MUTED),
+)
+pio.templates["bench"] = go.layout.Template(
+    layout=dict(
+        font=dict(family=FONT_STACK, size=13, color=TEXT),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        colorway=PALETTE,
+        xaxis=_axis,
+        yaxis=_axis,
+        legend=dict(
+            orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0,
+            bgcolor="rgba(0,0,0,0)", font=dict(size=12, color=MUTED),
+        ),
+        hoverlabel=dict(
+            bgcolor=SURFACE, bordercolor=BORDER,
+            font=dict(family=FONT_STACK, size=12, color=TEXT),
+        ),
+        coloraxis=dict(colorbar=dict(thickness=10, outlinewidth=0, tickfont=dict(color=MUTED))),
+        uniformtext=dict(minsize=9, mode="hide"),
+        bargap=0.22,
+        margin=dict(l=8, r=8, t=40, b=8),
+    )
+)
+pio.templates.default = "plotly_dark+bench"
+
+st.markdown(
+    f"""
+    <style>
+    .stApp, .stApp p, .stApp li, .stApp label, .stApp h1, .stApp h2, .stApp h3,
+    .stApp button, .stApp input, [data-baseweb="tab"] {{ font-family: {FONT_STACK}; }}
+    .stMainBlockContainer {{ padding-top: 2.25rem; padding-bottom: 4rem; max-width: 1440px; }}
+    .stMainBlockContainer h3 {{
+        font-size: 1.08rem; font-weight: 600; letter-spacing: -0.005em;
+        color: {TEXT}; padding: 1.25rem 0 0.25rem;
+    }}
+    .stApp p, .stApp li {{ color: #D5DAE4; }}
+    hr {{ border-color: {BORDER} !important; margin: 1.75rem 0 !important; }}
+
+    .hero {{ margin-bottom: 1.25rem; }}
+    .hero h1 {{
+        font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em;
+        color: {TEXT}; margin: 0; padding: 0;
+    }}
+    .hero [data-testid="stHeaderActionElements"] {{ display: none; }}
+    [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], #MainMenu {{ display: none !important; }}
+    .chips {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }}
+    .chip {{
+        font-size: 0.8rem; color: {MUTED}; background: {SURFACE};
+        border: 1px solid {BORDER}; border-radius: 999px; padding: 3px 11px;
+    }}
+
+    .kpi {{
+        background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 12px;
+        padding: 16px 18px; min-height: 136px; margin-bottom: 0.5rem;
+        display: flex; flex-direction: column;
+    }}
+    .kpi-label {{ color: {MUTED}; font-size: 0.82rem; font-weight: 500; }}
+    .kpi-value {{
+        color: {TEXT}; font-size: 1.65rem; font-weight: 650; line-height: 1.2;
+        margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+    }}
+    .kpi-unit {{ color: {MUTED}; font-size: 0.9rem; font-weight: 500; margin-left: 4px; }}
+    .kpi-sub {{
+        display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+        color: {MUTED}; font-size: 0.82rem; margin-top: auto; padding-top: 6px;
+    }}
+    .kpi-sub b {{ color: {TEXT}; font-weight: 600; }}
+    .dot {{ width: 8px; height: 8px; border-radius: 50%; flex: none; }}
+
+    .chart-label {{ color: {MUTED}; font-size: 0.86rem; font-weight: 600; margin: 0.25rem 0 -0.25rem; }}
+    .chart-legend {{
+        display: flex; flex-wrap: wrap; gap: 8px 18px;
+        color: {MUTED}; font-size: 0.82rem; margin-top: 10px;
+    }}
+    .legend-item {{ display: flex; align-items: center; gap: 6px; }}
+
+    [data-baseweb="tab-list"] {{ gap: 1.5rem; border-bottom: 1px solid {BORDER}; }}
+    [data-baseweb="tab"] {{ padding: 0.6rem 0.1rem; }}
+    [data-baseweb="tab"] p {{ font-size: 0.95rem; font-weight: 500; }}
+    [data-baseweb="tab"][aria-selected="true"] p {{ color: {TEXT}; font-weight: 600; }}
+    [data-baseweb="tab-panel"] {{ padding-top: 0.5rem; }}
+
+    [data-testid="stSidebar"] {{ border-right: 1px solid {BORDER}; }}
+    [data-testid="stSidebar"] .brand {{ font-size: 1rem; font-weight: 650; color: {TEXT}; }}
+    [data-testid="stSidebar"] .brand-sub {{ font-size: 0.8rem; color: {MUTED}; margin-top: 2px; }}
+    [data-testid="stSidebar"] .group {{
+        font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+        color: {MUTED}; margin: 1.25rem 0 0.25rem;
+    }}
+    [data-baseweb="tag"] {{ background: rgba(79,139,249,0.18) !important; border-radius: 6px !important; }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+def show(fig: go.Figure, **layout) -> None:
+    fig.update_layout(**layout)
+    st.plotly_chart(fig, width="stretch", theme=None)
 
 # --------------------------------------------------------------------------
 # Dados
@@ -130,15 +257,23 @@ def fmt(value, digits: int = 1, suffix: str = "") -> str:
     return f"{value:.{digits}f}{suffix}"
 
 
-def kpi_card(title: str, value: str, subtitle: str, accent: str = "#4F8BF9") -> str:
-    return f"""
-    <div style="background:linear-gradient(145deg,#161b27,#10141d);
-                border:1px solid #262d3d;border-radius:16px;padding:18px 20px;height:100%;">
-      <div style="color:#8b93a7;font-size:0.82rem;letter-spacing:.04em;text-transform:uppercase;">{title}</div>
-      <div style="color:{accent};font-size:1.75rem;font-weight:700;line-height:1.2;margin-top:6px;">{value}</div>
-      <div style="color:#aeb6c8;font-size:0.86rem;margin-top:4px;">{subtitle}</div>
-    </div>
-    """
+def format_columns(df: pd.DataFrame, formats: dict[str, str]) -> pd.DataFrame:
+    out = df.copy()
+    for col, spec in formats.items():
+        if col in out.columns:
+            out[col] = out[col].map(lambda v: spec.format(v) if pd.notna(v) else "—")
+    return out.fillna("—")
+
+
+def kpi_card(title: str, value: str, unit: str, subtitle: str, model: str | None = None) -> str:
+    dot = ""
+    if model is not None:
+        dot = f'<span class="dot" style="background:{COLOR_MAP.get(model, MUTED)}"></span><b>{model}</b>'
+    return (
+        f'<div class="kpi"><div class="kpi-label">{title}</div>'
+        f'<div class="kpi-value">{value}<span class="kpi-unit">{unit}</span></div>'
+        f'<div class="kpi-sub">{dot}<span>{subtitle}</span></div></div>'
+    )
 
 
 # --------------------------------------------------------------------------
@@ -156,22 +291,28 @@ all_questions = [
 ] + sorted(set(data["question_id"]) - set(QUESTION_LABELS))
 
 with st.sidebar:
-    st.title("📊 Benchmark local de LLMs")
-    st.caption("DeepSeek V4.1 Flash (Abyss) + Qwen3.8 (Ollama)")
-    st.divider()
+    st.markdown(
+        '<div class="brand">Benchmark local de LLMs</div>'
+        '<div class="brand-sub">DeepSeek V4.1 Flash (Abyss) + Qwen3.8 (Ollama)</div>'
+        '<div class="group">Filtros</div>',
+        unsafe_allow_html=True,
+    )
 
-    selected_labels = st.multiselect(
+    selected_labels = st.pills(
         "Modelos",
         options=all_labels,
         default=all_labels,
+        selection_mode="multi",
     )
-    selected_questions = st.multiselect(
+    selected_questions = st.pills(
         "Perguntas",
         options=all_questions,
         default=all_questions,
+        selection_mode="multi",
         format_func=lambda q: QUESTION_LABELS.get(q, q),
     )
-    only_warm = st.toggle("Somente rodadas a quentes (2ª e 3ª)", value=False)
+    st.markdown('<div class="group">Rodadas</div>', unsafe_allow_html=True)
+    only_warm = st.toggle("Somente rodadas a quente", value=False)
 
 filtered = data[data["label"].isin(selected_labels) & data["question_id"].isin(selected_questions)].copy()
 if only_warm:
@@ -198,10 +339,14 @@ best_score = ok_summary.loc[ok_summary["score"].idxmax()] if ok_summary["score"]
 
 st.markdown(
     """
-    <h1 style="margin-bottom:0;">Benchmark local de LLMs</h1>
-    <p style="color:#8b93a7;margin-top:4px;">
-      DeepSeek V4.1 Flash + Qwen3.8 · 5 perguntas × 3 rodadas
-    </p>
+    <div class="hero">
+      <h1>Benchmark local de LLMs</h1>
+      <div class="chips">
+        <span class="chip">DeepSeek V4.1 Flash · Abyss · RTX 5090</span>
+        <span class="chip">Qwen3.8 · Ollama · 2× RTX 3090</span>
+        <span class="chip">5 perguntas × 3 rodadas</span>
+      </div>
+    </div>
     """,
     unsafe_allow_html=True,
 )
@@ -235,49 +380,37 @@ with st.expander("Como ler os gráficos", expanded=False):
 total_tokens = int(filtered["completion_tokens"].sum())
 total_time = float(filtered["wall_s"].sum())
 
-c1, c2, c3, c4 = st.columns(4)
-with c1:
-    st.markdown(
-        kpi_card(
-            "Mais rápido",
-            fmt(fastest["decode_media"], 2, " tok/s"),
-            f"{fastest['label']} · mediana {fmt(fastest['decode_mediana'], 2)}",
-            "#00C2A8",
-        ),
-        unsafe_allow_html=True,
-    )
-with c2:
-    st.markdown(
-        kpi_card(
-            "Melhor qualidade",
-            fmt(best_quality["top1"], 1, "% top-1"),
-            f"{best_quality['label']} · KL {fmt(best_quality['kld'], 4)}",
-            "#4F8BF9",
-        ),
-        unsafe_allow_html=True,
-    )
-with c3:
-    st.markdown(
-        kpi_card(
-            "Melhor equilíbrio",
-            fmt(best_score["score"], 3),
-            f"{best_score['label']} · 50% velocidade + 50% top-1",
-            "#F5A623",
-        ),
-        unsafe_allow_html=True,
-    )
-with c4:
-    st.markdown(
-        kpi_card(
-            "Volume medido",
-            f"{total_tokens:,}".replace(",", ".") + " tokens",
-            f"{total_time:.0f} s · {len(filtered)} requisições".replace(",", "."),
-            "#9B7BFF",
-        ),
-        unsafe_allow_html=True,
-    )
-
-st.markdown("")
+cards = [
+    kpi_card(
+        "Mais rápido",
+        fmt(fastest["decode_media"], 2),
+        "tok/s",
+        f"mediana {fmt(fastest['decode_mediana'], 2)}",
+        fastest["label"],
+    ),
+    kpi_card(
+        "Melhor qualidade",
+        fmt(best_quality["top1"], 1),
+        "% top-1",
+        f"KL {fmt(best_quality['kld'], 4)}",
+        best_quality["label"],
+    ),
+    kpi_card(
+        "Melhor equilíbrio",
+        fmt(best_score["score"], 3),
+        "",
+        "50% vel. + 50% top-1",
+        best_score["label"],
+    ),
+    kpi_card(
+        "Volume medido",
+        f"{total_tokens:,}".replace(",", "."),
+        "tokens",
+        f"{total_time:.0f} s · {len(filtered)} requisições".replace(",", "."),
+    ),
+]
+for col, card in zip(st.columns(4, gap="small"), cards):
+    col.markdown(card, unsafe_allow_html=True)
 
 # --------------------------------------------------------------------------
 # Abas
@@ -290,70 +423,49 @@ tab_overview, tab_questions, tab_quality, tab_data = st.tabs(
 # ---------------- Visão geral ----------------
 
 with tab_overview:
-    left, right = st.columns([1.15, 0.85])
+    st.subheader("Decode por modelo")
+    melt = summary.melt(
+        id_vars=["label"],
+        value_vars=["decode_media", "decode_mediana", "decode_quente", "decode_frio"],
+        var_name="métrica",
+        value_name="tok/s",
+    )
+    melt["métrica"] = melt["métrica"].map(
+        {
+            "decode_media": "Média",
+            "decode_mediana": "Mediana",
+            "decode_quente": "A quente (2ª/3ª)",
+            "decode_frio": "A frio (1ª)",
+        }
+    )
+    fig = px.bar(
+        melt,
+        x="label",
+        y="tok/s",
+        color="métrica",
+        barmode="group",
+        text_auto=".1f",
+        color_discrete_sequence=["#4F8BF9", "#A5C3FC", WARM, COLD],
+        category_orders={"label": summary["label"].tolist()},
+    )
+    fig.update_traces(textposition="outside", textfont=dict(size=10, color=MUTED), cliponaxis=False)
+    show(fig, height=400, legend_title_text="", yaxis_title="tokens/s", xaxis_title="")
 
-    with left:
-        st.subheader("Decode por modelo")
-        melt = summary.melt(
-            id_vars=["label"],
-            value_vars=["decode_media", "decode_mediana", "decode_quente", "decode_frio"],
-            var_name="métrica",
-            value_name="tok/s",
-        )
-        melt["métrica"] = melt["métrica"].map(
-            {
-                "decode_media": "Média",
-                "decode_mediana": "Mediana",
-                "decode_quente": "A quente (2ª/3ª)",
-                "decode_frio": "A frio (1ª)",
-            }
-        )
-        fig = px.bar(
-            melt,
-            x="label",
-            y="tok/s",
-            color="métrica",
-            barmode="group",
-            text_auto=".1f",
-            color_discrete_sequence=["#4F8BF9", "#00C2A8", "#F5A623", "#EF5B5B"],
-            category_orders={"label": summary["label"].tolist()},
-        )
-        fig.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            legend_title_text="",
-            margin=dict(l=10, r=10, t=10, b=10),
-            yaxis_title="tokens/s",
-            xaxis_title="",
-        )
-        fig.update_traces(textposition="outside")
-        st.plotly_chart(fig, width="stretch")
-
-    with right:
-        st.subheader("Distribuição por modelo e rodada")
-        fig = px.box(
-            filtered,
-            x="label",
-            y="decode_tps",
-            color="tipo_rodada",
-            color_discrete_map={"A frio (1ª)": "#EF5B5B", "A quente (2ª/3ª)": "#00C2A8"},
-            boxmode="group",
-            points="all",
-            category_orders={"label": summary["label"].tolist()},
-            hover_data=["question_id", "rodada", "completion_tokens"],
-        )
-        fig.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            legend_title_text="",
-            margin=dict(l=10, r=10, t=10, b=10),
-            yaxis_title="tokens/s",
-            xaxis_title="",
-        )
-        fig.update_xaxes(tickangle=-25)
-        st.plotly_chart(fig, width="stretch")
+    st.subheader("Distribuição por modelo e rodada")
+    fig = px.box(
+        filtered,
+        x="label",
+        y="decode_tps",
+        color="tipo_rodada",
+        color_discrete_map={"A frio (1ª)": COLD, "A quente (2ª/3ª)": WARM},
+        boxmode="group",
+        points="all",
+        category_orders={"label": summary["label"].tolist()},
+        hover_data=["question_id", "rodada", "completion_tokens"],
+    )
+    fig.update_traces(marker=dict(size=5, opacity=0.75), line=dict(width=1.5))
+    fig.update_xaxes(tickangle=-25)
+    show(fig, height=400, legend_title_text="", yaxis_title="tokens/s", xaxis_title="")
 
     st.divider()
     st.subheader("Tamanho × velocidade × qualidade")
@@ -373,36 +485,36 @@ with tab_overview:
                 "size_gb": ":.1f",
                 "top1": ":.1f",
             },
-            color_continuous_scale="Viridis",
-            size_max=42,
+            color_continuous_scale=SEQ_SCALE,
+            size_max=40,
             labels={
                 "size_gb": "tamanho (GB)",
                 "decode_media": "decode médio (tok/s)",
                 "top1": "top-1 (%)",
             },
         )
-        fig.update_traces(textposition="top center", textfont_size=11)
-        fig.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            margin=dict(l=10, r=10, t=10, b=10),
+        fig.update_traces(
+            textposition="top center",
+            textfont=dict(size=11, color=TEXT),
+            marker=dict(line=dict(width=1, color="rgba(255,255,255,0.35)"), opacity=0.9),
+            cliponaxis=False,
         )
-        st.plotly_chart(fig, width="stretch")
+        show(fig, height=440, margin=dict(l=8, r=8, t=24, b=8))
     else:
         st.info("Sem dados de qualidade para os filtros atuais.")
 
+    st.divider()
     st.subheader("TTFT × decode")
     cold = filtered[~filtered["quente"]].copy()
     warm = filtered[filtered["quente"]].copy()
-    cols = st.columns(2)
+    cols = st.columns(2, gap="large")
     groups = [
         (cold, "1ª rodada — fria"),
         (warm, "2ª/3ª rodadas — quentes"),
     ]
     for idx, (subset, title) in enumerate(groups):
         with cols[idx]:
-            st.markdown(f"**{title}**")
+            st.markdown(f'<div class="chart-label">{title}</div>', unsafe_allow_html=True)
             if subset.empty:
                 st.info("Sem dados neste filtro.")
                 continue
@@ -414,18 +526,27 @@ with tab_overview:
                 color_discrete_map=COLOR_MAP,
                 hover_data=["question_id", "rodada", "prompt_tokens", "completion_tokens"],
                 labels={"ttft_s": "TTFT (s)", "decode_tps": "decode (tok/s)"},
-                log_x=True,
+                log_x=(idx == 0),
             )
-            show_legend = (idx == 0 and not cold.empty) or (idx == 1 and cold.empty)
-            fig.update_layout(
-                template="plotly_dark",
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
-                legend_title_text="",
-                showlegend=show_legend,
-                margin=dict(l=10, r=10, t=10, b=10),
-            )
-            st.plotly_chart(fig, width="stretch")
+            if idx == 0:
+                fig.update_xaxes(
+                    tickvals=[0.1, 0.5, 1, 5, 10],
+                    ticktext=["0,1", "0,5", "1", "5", "10"],
+                    minor=dict(ticks=""),
+                )
+            else:
+                fig.update_xaxes(tickformat=".2f")
+            fig.update_traces(marker=dict(size=8, opacity=0.85, line=dict(width=0)))
+            show(fig, height=360, legend_title_text="", showlegend=False)
+
+    present = set(filtered["label"])
+    legend_items = "".join(
+        f'<span class="legend-item"><span class="dot" '
+        f'style="background:{COLOR_MAP[label]}"></span>{label}</span>'
+        for label in summary["label"]
+        if label in present
+    )
+    st.markdown(f'<div class="chart-legend">{legend_items}</div>', unsafe_allow_html=True)
 
 # ---------------- Por pergunta ----------------
 
@@ -447,18 +568,19 @@ with tab_questions:
             pivot,
             text_auto=".1f",
             aspect="auto",
-            color_continuous_scale="Viridis",
+            color_continuous_scale=SEQ_SCALE,
             labels=dict(color="tok/s"),
         )
-        fig.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            margin=dict(l=10, r=10, t=10, b=10),
+        fig.update_traces(xgap=2, ygap=2, textfont=dict(size=12))
+        fig.update_xaxes(side="top", showline=False, showgrid=False)
+        fig.update_yaxes(showline=False, showgrid=False)
+        show(
+            fig,
+            height=90 + 46 * len(pivot),
+            margin=dict(l=8, r=8, t=8, b=8),
             xaxis_title="",
             yaxis_title="",
         )
-        st.plotly_chart(fig, width="stretch")
 
     st.subheader("Decode médio por pergunta")
     per_q = (
@@ -473,19 +595,11 @@ with tab_questions:
         color="label",
         barmode="group",
         color_discrete_map=COLOR_MAP,
-        text_auto=".1f",
         hover_name="label",
         hover_data={"tok_s": ":.2f"},
         labels={"pergunta_label": "", "tok_s": "tok/s", "label": "Modelo"},
     )
-    fig.update_layout(
-        template="plotly_dark",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        legend_title_text="",
-        margin=dict(l=10, r=10, t=10, b=10),
-    )
-    st.plotly_chart(fig, width="stretch")
+    show(fig, height=420, legend_title_text="")
 
 
 # ---------------- Qualidade × velocidade ----------------
@@ -509,19 +623,29 @@ with tab_quality:
             "obs": "observação",
         }
     )
-    st.dataframe(
+    quality_display = format_columns(
         quality_view[
             ["modelo", "tamanho (GB)", "top-1 (%)", "KL", "retenção (%)",
              "Aider pass@1", "status", "observação"]
         ],
+        {
+            "tamanho (GB)": "{:.1f}",
+            "top-1 (%)": "{:.1f}",
+            "KL": "{:.4f}",
+            "retenção (%)": "{:.1f}",
+            "Aider pass@1": "{:.2f}",
+        },
+    )
+    st.dataframe(
+        quality_display,
         width="stretch",
         hide_index=True,
         column_config={
-            "tamanho (GB)": st.column_config.NumberColumn(format="%.1f"),
-            "top-1 (%)": st.column_config.NumberColumn(format="%.1f"),
-            "KL": st.column_config.NumberColumn(format="%.4f"),
-            "retenção (%)": st.column_config.NumberColumn(format="%.1f"),
-            "Aider pass@1": st.column_config.NumberColumn(format="%.2f"),
+            **{
+                col: st.column_config.TextColumn(alignment="right")
+                for col in ("tamanho (GB)", "top-1 (%)", "KL", "retenção (%)", "Aider pass@1")
+            },
+            "observação": st.column_config.TextColumn(width="large"),
         },
     )
 
@@ -543,19 +667,20 @@ with tab_quality:
             x="score",
             y="label",
             orientation="h",
-            color="score",
-            color_continuous_scale="Viridis",
+            color="label",
+            color_discrete_map=COLOR_MAP,
             text_auto=".3f",
             labels={"score": "score (50% velocidade + 50% top-1)", "label": ""},
         )
-        fig.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            coloraxis_showscale=False,
-            margin=dict(l=10, r=10, t=10, b=10),
+        fig.update_traces(textposition="outside", textfont=dict(size=12, color=TEXT), cliponaxis=False)
+        fig.update_yaxes(categoryorder="total ascending", showline=False)
+        show(
+            fig,
+            height=80 + 44 * len(ranking),
+            showlegend=False,
+            bargap=0.35,
+            margin=dict(l=8, r=48, t=8, b=8),
         )
-        st.plotly_chart(fig, width="stretch")
 
 # ---------------- Dados ----------------
 
@@ -620,25 +745,36 @@ with tab_data:
             "status": "status",
         }
     )
+    table_cols = [
+        "modelo", "tamanho (GB)", "decode médio", "mediana", "a quente",
+        "a frio", "TTFT mediana (s)", "prefill mediana (tok/s)", "tokens",
+        "tempo (s)", "top-1 (%)", "KL", "score", "status",
+    ]
+    table_display = format_columns(
+        table[table_cols],
+        {
+            "tamanho (GB)": "{:.1f}",
+            "decode médio": "{:.2f}",
+            "mediana": "{:.2f}",
+            "a quente": "{:.2f}",
+            "a frio": "{:.2f}",
+            "TTFT mediana (s)": "{:.3f}",
+            "prefill mediana (tok/s)": "{:.1f}",
+            "tokens": "{:.0f}",
+            "tempo (s)": "{:.0f}",
+            "top-1 (%)": "{:.1f}",
+            "KL": "{:.4f}",
+            "score": "{:.3f}",
+        },
+    )
     st.dataframe(
-        table[
-            ["modelo", "tamanho (GB)", "decode médio", "mediana", "a quente",
-             "a frio", "TTFT mediana (s)", "prefill mediana (tok/s)", "tokens",
-             "tempo (s)", "top-1 (%)", "KL", "score", "status"]
-        ],
+        table_display,
         width="stretch",
         hide_index=True,
         column_config={
-            "tamanho (GB)": st.column_config.NumberColumn(format="%.1f"),
-            "decode médio": st.column_config.NumberColumn(format="%.2f"),
-            "mediana": st.column_config.NumberColumn(format="%.2f"),
-            "a quente": st.column_config.NumberColumn(format="%.2f"),
-            "a frio": st.column_config.NumberColumn(format="%.2f"),
-            "TTFT mediana (s)": st.column_config.NumberColumn(format="%.3f"),
-            "prefill mediana (tok/s)": st.column_config.NumberColumn(format="%.1f"),
-            "top-1 (%)": st.column_config.NumberColumn(format="%.1f"),
-            "KL": st.column_config.NumberColumn(format="%.4f"),
-            "score": st.column_config.NumberColumn(format="%.3f"),
+            col: st.column_config.TextColumn(alignment="right")
+            for col in table_cols
+            if col not in ("modelo", "status")
         },
     )
 
@@ -661,7 +797,8 @@ with tab_data:
     )
 
     st.download_button(
-        "⬇️ Baixar CSV filtrado",
+        "Baixar CSV filtrado",
+        icon=":material/download:",
         data=filtered.to_csv(index=False).encode("utf-8-sig"),
         file_name="abyss_bench_filtrado.csv",
         mime="text/csv",
