@@ -70,6 +70,7 @@ TEXT = "#E8ECF3"
 MUTED = "#A3ACBE"
 WARM = "#2DD4BF"
 COLD = "#F87171"
+MEAN_BAR = "#3A5FA8"
 SEQ_SCALE = ["#14213D", "#1E4E8C", "#2F7DE1", "#38BDF8", "#99F6E4"]
 
 _axis = dict(
@@ -110,7 +111,8 @@ st.markdown(
     f"""
     <style>
     .stApp, .stApp p, .stApp li, .stApp label, .stApp h1, .stApp h2, .stApp h3,
-    .stApp button, .stApp input, [data-baseweb="tab"] {{ font-family: {FONT_STACK}; }}
+    .stApp button, .stApp input, [data-baseweb="tab"],
+    [data-testid="stMarkdownContainer"] {{ font-family: {FONT_STACK}; }}
     .stMainBlockContainer {{ padding-top: 2.25rem; padding-bottom: 4rem; max-width: 1440px; }}
     .stMainBlockContainer h3 {{
         font-size: 1.08rem; font-weight: 600; letter-spacing: -0.005em;
@@ -132,30 +134,38 @@ st.markdown(
         border: 1px solid {BORDER}; border-radius: 999px; padding: 3px 11px;
     }}
 
+    .kpi-wrap {{ container-type: inline-size; margin-bottom: 0.75rem; }}
+    .kpi-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }}
+    @container (max-width: 920px) {{ .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
     .kpi {{
         background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 12px;
-        padding: 16px 18px; min-height: 136px; margin-bottom: 0.5rem;
-        display: flex; flex-direction: column;
+        padding: 14px 16px; min-width: 0;
     }}
-    .kpi-label {{ color: {MUTED}; font-size: 0.82rem; font-weight: 500; }}
+    .kpi-label {{
+        color: {MUTED}; font-size: 0.72rem; font-weight: 600;
+        letter-spacing: 0.06em; text-transform: uppercase;
+    }}
     .kpi-value {{
-        color: {TEXT}; font-size: 1.65rem; font-weight: 650; line-height: 1.2;
-        margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+        color: {TEXT}; font-size: 1.7rem; font-weight: 650; line-height: 1.15;
+        margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
     }}
-    .kpi-unit {{ color: {MUTED}; font-size: 0.9rem; font-weight: 500; margin-left: 4px; }}
-    .kpi-sub {{
-        display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
-        color: {MUTED}; font-size: 0.82rem; margin-top: auto; padding-top: 6px;
+    .kpi-unit {{ color: {MUTED}; font-size: 0.85rem; font-weight: 500; margin-left: 5px; letter-spacing: 0; }}
+    .kpi-model, .kpi-sub {{
+        font-size: 0.82rem; line-height: 1.35;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }}
-    .kpi-sub b {{ color: {TEXT}; font-weight: 600; }}
+    .kpi-model {{ display: flex; align-items: center; gap: 7px; color: {TEXT}; font-weight: 600; margin-top: 10px; }}
+    .kpi-sub {{ color: {MUTED}; margin-top: 2px; }}
     .dot {{ width: 8px; height: 8px; border-radius: 50%; flex: none; }}
 
-    .chart-label {{ color: {MUTED}; font-size: 0.86rem; font-weight: 600; margin: 0.25rem 0 -0.25rem; }}
+    .card-title {{ color: {TEXT}; font-size: 0.98rem; font-weight: 600; letter-spacing: -0.005em; }}
+    .chart-label {{ color: {MUTED}; font-size: 0.82rem; font-weight: 600; margin: 0.6rem 0 -0.5rem; }}
     .chart-legend {{
-        display: flex; flex-wrap: wrap; gap: 8px 18px;
-        color: {MUTED}; font-size: 0.82rem; margin-top: 10px;
+        display: flex; flex-wrap: wrap; gap: 4px 16px;
+        color: {MUTED}; font-size: 0.8rem; margin: 2px 0 -8px;
     }}
-    .legend-item {{ display: flex; align-items: center; gap: 6px; }}
+    .legend-item {{ display: flex; align-items: center; gap: 6px; white-space: nowrap; }}
+    .glyph {{ font-size: 0.85rem; line-height: 1; width: 0.9rem; text-align: center; }}
 
     [data-baseweb="tab-list"] {{ gap: 1.5rem; border-bottom: 1px solid {BORDER}; }}
     [data-baseweb="tab"] {{ padding: 0.6rem 0.1rem; }}
@@ -265,15 +275,27 @@ def format_columns(df: pd.DataFrame, formats: dict[str, str]) -> pd.DataFrame:
     return out.fillna("—")
 
 
-def kpi_card(title: str, value: str, unit: str, subtitle: str, model: str | None = None) -> str:
-    dot = ""
-    if model is not None:
-        dot = f'<span class="dot" style="background:{COLOR_MAP.get(model, MUTED)}"></span><b>{model}</b>'
+def kpi_card(title: str, value: str, unit: str, headline: str, subtitle: str, model: bool = True) -> str:
+    dot = f'<span class="dot" style="background:{COLOR_MAP.get(headline, MUTED)}"></span>' if model else ""
     return (
         f'<div class="kpi"><div class="kpi-label">{title}</div>'
         f'<div class="kpi-value">{value}<span class="kpi-unit">{unit}</span></div>'
-        f'<div class="kpi-sub">{dot}<span>{subtitle}</span></div></div>'
+        f'<div class="kpi-model" title="{headline}">{dot}<span>{headline}</span></div>'
+        f'<div class="kpi-sub" title="{subtitle}">{subtitle}</div></div>'
     )
+
+
+def card_title(text: str) -> None:
+    st.markdown(f'<div class="card-title">{text}</div>', unsafe_allow_html=True)
+
+
+def chart_legend(items: list[tuple[str, str, str]]) -> None:
+    """Legenda HTML em linha: (glifo, cor, rótulo). Glifos distintos evitam depender só da cor."""
+    spans = "".join(
+        f'<span class="legend-item"><span class="glyph" style="color:{color}">{glyph}</span>{label}</span>'
+        for glyph, color, label in items
+    )
+    st.markdown(f'<div class="chart-legend">{spans}</div>', unsafe_allow_html=True)
 
 
 # --------------------------------------------------------------------------
@@ -351,32 +373,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-with st.expander("Como ler os gráficos", expanded=False):
-    st.markdown(
-        """
-        **Decode médio (tok/s):** velocidade de geração depois do primeiro token.
-        Não inclui o tempo de leitura do prompt (prefill). É a métrica que mostra
-        quantos tokens o modelo escreve por segundo no uso real, quanto maior,
-        mais rápido o chat/agente.
-
-        **A quente × a frio:** cada pergunta é feita 3 vezes. A **1ª rodada é fria**
-        (prompt processado do zero, cache vazio, experts ainda não promovidos).
-        As **2ª e 3ª são a quente** (o prefixo do prompt já está em cache e os
-        experts quentes já estão na VRAM/RAM). A diferença entre as duas mostra
-        o custo de aquecimento, “a quente” é o regime do dia a dia.
-
-        **Tamanho × velocidade × qualidade:** o eixo X é o tamanho do build no
-        disco, o eixo Y é o decode médio, a cor e o tamanho da bolha são o top-1.
-        Mostra o trade-off: builds maiores e mais fiéis leem mais bytes do SSD
-        por token e ficam mais lentos neste setup de 64 GB.
-
-        **TTFT × decode:** TTFT é o tempo até o primeiro token. Há dois grupos:
-        a 1ª rodada (fria) tem TTFT de segundos, as seguintes (quentes) têm TTFT
-        de dezenas de milissegundos. O “vão” entre eles é o cache de prompt, não
-        um erro do gráfico.
-        """
-    )
-
 total_tokens = int(filtered["completion_tokens"].sum())
 total_time = float(filtered["wall_s"].sum())
 
@@ -385,32 +381,33 @@ cards = [
         "Mais rápido",
         fmt(fastest["decode_media"], 2),
         "tok/s",
-        f"mediana {fmt(fastest['decode_mediana'], 2)}",
         fastest["label"],
+        f"mediana {fmt(fastest['decode_mediana'], 2)} tok/s",
     ),
     kpi_card(
         "Melhor qualidade",
         fmt(best_quality["top1"], 1),
         "% top-1",
-        f"KL {fmt(best_quality['kld'], 4)}",
         best_quality["label"],
+        f"KL {fmt(best_quality['kld'], 4)}",
     ),
     kpi_card(
         "Melhor equilíbrio",
         fmt(best_score["score"], 3),
-        "",
-        "50% vel. + 50% top-1",
+        "score",
         best_score["label"],
+        "50% velocidade + 50% top-1",
     ),
     kpi_card(
         "Volume medido",
         f"{total_tokens:,}".replace(",", "."),
         "tokens",
-        f"{total_time:.0f} s · {len(filtered)} requisições".replace(",", "."),
+        f"{len(filtered)} requisições",
+        f"{total_time:.0f} s de execução",
+        model=False,
     ),
 ]
-for col, card in zip(st.columns(4, gap="small"), cards):
-    col.markdown(card, unsafe_allow_html=True)
+st.markdown(f'<div class="kpi-wrap"><div class="kpi-grid">{"".join(cards)}</div></div>', unsafe_allow_html=True)
 
 # --------------------------------------------------------------------------
 # Abas
@@ -423,135 +420,197 @@ tab_overview, tab_questions, tab_quality, tab_data = st.tabs(
 # ---------------- Visão geral ----------------
 
 with tab_overview:
-    st.subheader("Decode por modelo")
-    melt = summary.melt(
-        id_vars=["label"],
-        value_vars=["decode_media", "decode_mediana", "decode_quente", "decode_frio"],
-        var_name="métrica",
-        value_name="tok/s",
-    )
-    melt["métrica"] = melt["métrica"].map(
-        {
-            "decode_media": "Média",
-            "decode_mediana": "Mediana",
-            "decode_quente": "A quente (2ª/3ª)",
-            "decode_frio": "A frio (1ª)",
-        }
-    )
-    fig = px.bar(
-        melt,
-        x="label",
-        y="tok/s",
-        color="métrica",
-        barmode="group",
-        text_auto=".1f",
-        color_discrete_sequence=["#4F8BF9", "#A5C3FC", WARM, COLD],
-        category_orders={"label": summary["label"].tolist()},
-    )
-    fig.update_traces(textposition="outside", textfont=dict(size=10, color=MUTED), cliponaxis=False)
-    show(fig, height=400, legend_title_text="", yaxis_title="tokens/s", xaxis_title="")
+    with st.expander("Como ler os gráficos", expanded=False):
+        st.markdown(
+            """
+            **Decode médio (tok/s):** velocidade de geração depois do primeiro token.
+            Não inclui o tempo de leitura do prompt (prefill). É a métrica que mostra
+            quantos tokens o modelo escreve por segundo no uso real, quanto maior,
+            mais rápido o chat/agente.
 
-    st.subheader("Distribuição por modelo e rodada")
-    fig = px.box(
-        filtered,
-        x="label",
-        y="decode_tps",
-        color="tipo_rodada",
-        color_discrete_map={"A frio (1ª)": COLD, "A quente (2ª/3ª)": WARM},
-        boxmode="group",
-        points="all",
-        category_orders={"label": summary["label"].tolist()},
-        hover_data=["question_id", "rodada", "completion_tokens"],
-    )
-    fig.update_traces(marker=dict(size=5, opacity=0.75), line=dict(width=1.5))
-    fig.update_xaxes(tickangle=-25)
-    show(fig, height=400, legend_title_text="", yaxis_title="tokens/s", xaxis_title="")
+            **A quente × a frio:** cada pergunta é feita 3 vezes. A **1ª rodada é fria**
+            (prompt processado do zero, cache vazio, experts ainda não promovidos).
+            As **2ª e 3ª são a quente** (o prefixo do prompt já está em cache e os
+            experts quentes já estão na VRAM/RAM). A diferença entre as duas mostra
+            o custo de aquecimento, “a quente” é o regime do dia a dia.
 
-    st.divider()
-    st.subheader("Tamanho × velocidade × qualidade")
-    scatter = ok_summary.dropna(subset=["size_gb", "top1"]).copy()
-    if not scatter.empty:
-        fig = px.scatter(
-            scatter,
-            x="size_gb",
-            y="decode_media",
-            size="top1",
-            color="top1",
-            text="label",
-            hover_data={
-                "decode_mediana": ":.2f",
-                "ttft_mediana": ":.3f",
-                "kld": ":.4f",
-                "size_gb": ":.1f",
-                "top1": ":.1f",
-            },
-            color_continuous_scale=SEQ_SCALE,
-            size_max=40,
-            labels={
-                "size_gb": "tamanho (GB)",
-                "decode_media": "decode médio (tok/s)",
-                "top1": "top-1 (%)",
-            },
+            **Tamanho × velocidade × qualidade:** o eixo X é o tamanho do build no
+            disco, o eixo Y é o decode médio, a cor e o tamanho da bolha são o top-1.
+            Mostra o trade-off: builds maiores e mais fiéis leem mais bytes do SSD
+            por token e ficam mais lentos neste setup de 64 GB.
+
+            **TTFT × decode:** TTFT é o tempo até o primeiro token. Há dois grupos:
+            a 1ª rodada (fria) tem TTFT de segundos, as seguintes (quentes) têm TTFT
+            de dezenas de milissegundos. O “vão” entre eles é o cache de prompt, não
+            um erro do gráfico.
+            """
+        )
+
+    # Modelos do mais rápido (topo) ao mais lento nos gráficos horizontais.
+    y_order = summary["label"].tolist()[::-1]
+    row_height = 360
+
+    with st.container(border=True):
+        card_title("Tamanho × velocidade × qualidade")
+        scatter = ok_summary.dropna(subset=["size_gb", "top1"]).sort_values("size_gb").copy()
+        if not scatter.empty:
+            fig = px.scatter(
+                scatter,
+                x="size_gb",
+                y="decode_media",
+                size="top1",
+                color="top1",
+                text="label",
+                hover_data={
+                    "decode_mediana": ":.2f",
+                    "ttft_mediana": ":.3f",
+                    "kld": ":.4f",
+                    "size_gb": ":.1f",
+                    "top1": ":.1f",
+                },
+                color_continuous_scale=SEQ_SCALE,
+                size_max=30,
+                labels={
+                    "size_gb": "tamanho (GB)",
+                    "decode_media": "decode médio (tok/s)",
+                    "top1": "top-1 (%)",
+                },
+            )
+            # Rótulos alternados acima/abaixo para não colidirem entre bolhas vizinhas.
+            fig.update_traces(
+                textposition=["top center" if i % 2 == 0 else "bottom center" for i in range(len(scatter))],
+                textfont=dict(size=11, color=TEXT),
+                marker=dict(line=dict(width=1, color="rgba(255,255,255,0.35)"), opacity=0.9),
+                cliponaxis=False,
+            )
+            fig.update_xaxes(range=[scatter["size_gb"].min() - 18, scatter["size_gb"].max() + 18])
+            fig.update_yaxes(range=[scatter["decode_media"].min() - 9, scatter["decode_media"].max() + 7])
+            fig.update_layout(coloraxis_colorbar=dict(
+                len=0.8, thickness=8, title=dict(text="top-1 (%)", side="top", font=dict(size=11, color=MUTED)),
+            ))
+            show(fig, height=row_height, margin=dict(l=8, r=8, t=16, b=8))
+        else:
+            st.info("Sem dados de qualidade para os filtros atuais.")
+
+    col_speed, col_box = st.columns(2, gap="medium", border=True)
+
+    with col_speed:
+        card_title("Decode por modelo")
+        chart_legend([
+            ("■", MEAN_BAR, "Média"), ("│", TEXT, "Mediana"),
+            ("◆", COLD, "A frio (1ª)"), ("●", WARM, "A quente (2ª/3ª)"),
+        ])
+        fig = go.Figure()
+        fig.add_bar(
+            y=summary["label"],
+            x=summary["decode_media"],
+            orientation="h",
+            name="Média",
+            marker=dict(color=MEAN_BAR, line=dict(width=0)),
+            text=summary["decode_media"].map(lambda v: f"{v:.1f}"),
+            textposition="inside",
+            insidetextanchor="start",
+            textfont=dict(size=11, color=TEXT),
+            hovertemplate="%{x:.1f}",
+        )
+        for col, name, color, symbol in (
+            ("decode_mediana", "Mediana", TEXT, "line-ns"),
+            ("decode_frio", "A frio (1ª)", COLD, "diamond"),
+            ("decode_quente", "A quente (2ª/3ª)", WARM, "circle"),
+        ):
+            fig.add_scatter(
+                y=summary["label"],
+                x=summary[col],
+                mode="markers",
+                name=name,
+                marker=dict(
+                    color=color, symbol=symbol, size=11 if symbol == "line-ns" else 9,
+                    line=dict(width=2 if symbol == "line-ns" else 1, color=color if symbol == "line-ns" else SURFACE),
+                ),
+                hovertemplate="%{x:.1f}",
+            )
+        fig.update_yaxes(categoryorder="array", categoryarray=y_order, showline=False, showgrid=False, ticklabelstandoff=6)
+        fig.update_xaxes(title_text="tokens/s", rangemode="tozero")
+        show(
+            fig,
+            height=row_height,
+            bargap=0.35,
+            hovermode="y unified",
+            showlegend=False,
+            margin=dict(l=8, r=8, t=16, b=8),
+        )
+
+    with col_box:
+        card_title("Distribuição por modelo e rodada")
+        chart_legend([("◆", COLD, "A frio (1ª)"), ("●", WARM, "A quente (2ª/3ª)")])
+        fig = px.box(
+            filtered,
+            y="label",
+            x="decode_tps",
+            color="tipo_rodada",
+            orientation="h",
+            color_discrete_map={"A frio (1ª)": COLD, "A quente (2ª/3ª)": WARM},
+            category_orders={"tipo_rodada": ["A frio (1ª)", "A quente (2ª/3ª)"]},
+            boxmode="group",
+            points="all",
+            hover_data=["question_id", "rodada", "completion_tokens"],
         )
         fig.update_traces(
-            textposition="top center",
-            textfont=dict(size=11, color=TEXT),
-            marker=dict(line=dict(width=1, color="rgba(255,255,255,0.35)"), opacity=0.9),
-            cliponaxis=False,
+            marker=dict(size=4, opacity=0.7), line=dict(width=1.25),
+            jitter=0.6, pointpos=0,
         )
-        show(fig, height=440, margin=dict(l=8, r=8, t=24, b=8))
-    else:
-        st.info("Sem dados de qualidade para os filtros atuais.")
+        fig.update_traces(marker_symbol="diamond", selector=dict(name="A frio (1ª)"))
+        fig.update_yaxes(categoryorder="array", categoryarray=y_order, showline=False, showgrid=False, ticklabelstandoff=6)
+        show(
+            fig,
+            height=row_height,
+            showlegend=False,
+            xaxis_title="tokens/s",
+            yaxis_title="",
+            margin=dict(l=8, r=8, t=16, b=8),
+        )
 
-    st.divider()
-    st.subheader("TTFT × decode")
-    cold = filtered[~filtered["quente"]].copy()
-    warm = filtered[filtered["quente"]].copy()
-    cols = st.columns(2, gap="large")
-    groups = [
-        (cold, "1ª rodada — fria"),
-        (warm, "2ª/3ª rodadas — quentes"),
-    ]
-    for idx, (subset, title) in enumerate(groups):
-        with cols[idx]:
-            st.markdown(f'<div class="chart-label">{title}</div>', unsafe_allow_html=True)
-            if subset.empty:
-                st.info("Sem dados neste filtro.")
-                continue
-            fig = px.scatter(
-                subset,
-                x="ttft_s",
-                y="decode_tps",
-                color="label",
-                color_discrete_map=COLOR_MAP,
-                hover_data=["question_id", "rodada", "prompt_tokens", "completion_tokens"],
-                labels={"ttft_s": "TTFT (s)", "decode_tps": "decode (tok/s)"},
-                log_x=(idx == 0),
-            )
-            if idx == 0:
-                fig.update_xaxes(
-                    tickvals=[0.1, 0.5, 1, 5, 10],
-                    ticktext=["0,1", "0,5", "1", "5", "10"],
-                    minor=dict(ticks=""),
+    with st.container(border=True):
+        card_title("TTFT × decode")
+        present = set(filtered["label"])
+        chart_legend([("●", COLOR_MAP[label], label) for label in summary["label"] if label in present])
+        cold = filtered[~filtered["quente"]].copy()
+        warm = filtered[filtered["quente"]].copy()
+        cols = st.columns(2, gap="large")
+        groups = [
+            (cold, "1ª rodada — fria"),
+            (warm, "2ª/3ª rodadas — quentes"),
+        ]
+        for idx, (subset, title) in enumerate(groups):
+            with cols[idx]:
+                st.markdown(f'<div class="chart-label">{title}</div>', unsafe_allow_html=True)
+                if subset.empty:
+                    st.info("Sem dados neste filtro.")
+                    continue
+                fig = px.scatter(
+                    subset,
+                    x="ttft_s",
+                    y="decode_tps",
+                    color="label",
+                    color_discrete_map=COLOR_MAP,
+                    hover_data=["question_id", "rodada", "prompt_tokens", "completion_tokens"],
+                    labels={"ttft_s": "TTFT (s)", "decode_tps": "decode (tok/s)"},
+                    log_x=(idx == 0),
                 )
-            else:
-                fig.update_xaxes(tickformat=".2f")
-            fig.update_traces(marker=dict(size=8, opacity=0.85, line=dict(width=0)))
-            show(fig, height=360, legend_title_text="", showlegend=False)
-
-    present = set(filtered["label"])
-    legend_items = "".join(
-        f'<span class="legend-item"><span class="dot" '
-        f'style="background:{COLOR_MAP[label]}"></span>{label}</span>'
-        for label in summary["label"]
-        if label in present
-    )
-    st.markdown(f'<div class="chart-legend">{legend_items}</div>', unsafe_allow_html=True)
+                if idx == 0:
+                    fig.update_xaxes(
+                        tickvals=[0.1, 0.5, 1, 5, 10],
+                        ticktext=["0,1", "0,5", "1", "5", "10"],
+                        minor=dict(ticks=""),
+                    )
+                else:
+                    fig.update_xaxes(tickformat=".2f")
+                fig.update_traces(marker=dict(size=7, opacity=0.85, line=dict(width=0)))
+                show(fig, height=row_height - 40, showlegend=False, margin=dict(l=8, r=8, t=16, b=8))
 
 # ---------------- Por pergunta ----------------
 
 with tab_questions:
-    st.subheader("Heatmap de decode médio (tok/s)")
     pivot = filtered.pivot_table(
         index="label",
         columns="pergunta_label",
@@ -563,49 +622,52 @@ with tab_questions:
     q_order = [QUESTION_LABELS[q] for q in all_questions if QUESTION_LABELS.get(q) in pivot.columns]
     pivot = pivot[[c for c in q_order if c in pivot.columns]]
 
-    if not pivot.empty:
-        fig = px.imshow(
-            pivot,
-            text_auto=".1f",
-            aspect="auto",
-            color_continuous_scale=SEQ_SCALE,
-            labels=dict(color="tok/s"),
-        )
-        fig.update_traces(xgap=2, ygap=2, textfont=dict(size=12))
-        fig.update_xaxes(side="top", showline=False, showgrid=False)
-        fig.update_yaxes(showline=False, showgrid=False)
-        show(
-            fig,
-            height=90 + 46 * len(pivot),
-            margin=dict(l=8, r=8, t=8, b=8),
-            xaxis_title="",
-            yaxis_title="",
-        )
+    with st.container(border=True):
+        card_title("Heatmap de decode médio (tok/s)")
+        if not pivot.empty:
+            fig = px.imshow(
+                pivot,
+                text_auto=".1f",
+                aspect="auto",
+                color_continuous_scale=SEQ_SCALE,
+                labels=dict(color="tok/s"),
+            )
+            fig.update_traces(xgap=2, ygap=2, textfont=dict(size=12))
+            fig.update_xaxes(side="top", showline=False, showgrid=False)
+            fig.update_yaxes(showline=False, showgrid=False, ticklabelstandoff=6)
+            show(
+                fig,
+                height=60 + 38 * len(pivot),
+                margin=dict(l=8, r=8, t=8, b=8),
+                xaxis_title="",
+                yaxis_title="",
+            )
 
-    st.subheader("Decode médio por pergunta")
-    per_q = (
-        filtered.groupby(["pergunta_label", "label"], as_index=False)["decode_tps"]
-        .mean()
-        .rename(columns={"decode_tps": "tok_s"})
-    )
-    fig = px.bar(
-        per_q,
-        x="pergunta_label",
-        y="tok_s",
-        color="label",
-        barmode="group",
-        color_discrete_map=COLOR_MAP,
-        hover_name="label",
-        hover_data={"tok_s": ":.2f"},
-        labels={"pergunta_label": "", "tok_s": "tok/s", "label": "Modelo"},
-    )
-    show(fig, height=420, legend_title_text="")
+    with st.container(border=True):
+        card_title("Decode médio por pergunta")
+        per_q = (
+            filtered.groupby(["pergunta_label", "label"], as_index=False)["decode_tps"]
+            .mean()
+            .rename(columns={"decode_tps": "tok_s"})
+        )
+        fig = px.bar(
+            per_q,
+            x="pergunta_label",
+            y="tok_s",
+            color="label",
+            barmode="group",
+            color_discrete_map=COLOR_MAP,
+            category_orders={"label": order, "pergunta_label": q_order},
+            hover_name="label",
+            hover_data={"tok_s": ":.2f"},
+            labels={"pergunta_label": "", "tok_s": "tok/s", "label": "Modelo"},
+        )
+        show(fig, height=340, legend_title_text="", bargap=0.18, margin=dict(l=8, r=8, t=36, b=8))
 
 
 # ---------------- Qualidade × velocidade ----------------
 
 with tab_quality:
-    st.subheader("Ficha dos modelos")
     quality_view = quality[quality["label"] != "UD-IQ1_S"].copy()
     quality_view["status_icon"] = quality_view["status"].map(
         {"ok": "✅ testado", "instavel": "❌ instável", "nao_testado": "⏳ não testado"}
@@ -636,18 +698,44 @@ with tab_quality:
             "Aider pass@1": "{:.2f}",
         },
     )
-    st.dataframe(
-        quality_display,
-        width="stretch",
-        hide_index=True,
-        column_config={
-            **{
-                col: st.column_config.TextColumn(alignment="right")
-                for col in ("tamanho (GB)", "top-1 (%)", "KL", "retenção (%)", "Aider pass@1")
+    with st.container(border=True):
+        card_title("Ficha dos modelos")
+        st.dataframe(
+            quality_display,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                **{
+                    col: st.column_config.TextColumn(alignment="right")
+                    for col in ("tamanho (GB)", "top-1 (%)", "KL", "retenção (%)", "Aider pass@1")
+                },
+                "observação": st.column_config.TextColumn(width="large"),
             },
-            "observação": st.column_config.TextColumn(width="large"),
-        },
-    )
+        )
+
+    with st.container(border=True):
+        card_title("Ranking por score composto")
+        ranking = ok_summary.dropna(subset=["score"]).sort_values("score", ascending=False).copy()
+        if not ranking.empty:
+            fig = px.bar(
+                ranking,
+                x="score",
+                y="label",
+                orientation="h",
+                color="label",
+                color_discrete_map=COLOR_MAP,
+                text_auto=".3f",
+                labels={"score": "score (50% velocidade + 50% top-1)", "label": ""},
+            )
+            fig.update_traces(textposition="outside", textfont=dict(size=12, color=TEXT), cliponaxis=False)
+            fig.update_yaxes(categoryorder="total ascending", showline=False, ticklabelstandoff=6)
+            show(
+                fig,
+                height=70 + 38 * len(ranking),
+                showlegend=False,
+                bargap=0.35,
+                margin=dict(l=8, r=48, t=8, b=8),
+            )
 
     st.info(
         "Q3_K_XL e Q4_K_XL usam Engram Q6_K porque o MXFP8 não carrega no Abyss "
@@ -658,29 +746,6 @@ with tab_quality:
         "a velocidade não é comparável 1:1 com o Abyss/5090, então ela aparece "
         "nos gráficos de velocidade e fica fora do score."
     )
-
-    st.subheader("Ranking por score composto")
-    ranking = ok_summary.dropna(subset=["score"]).sort_values("score", ascending=False).copy()
-    if not ranking.empty:
-        fig = px.bar(
-            ranking,
-            x="score",
-            y="label",
-            orientation="h",
-            color="label",
-            color_discrete_map=COLOR_MAP,
-            text_auto=".3f",
-            labels={"score": "score (50% velocidade + 50% top-1)", "label": ""},
-        )
-        fig.update_traces(textposition="outside", textfont=dict(size=12, color=TEXT), cliponaxis=False)
-        fig.update_yaxes(categoryorder="total ascending", showline=False)
-        show(
-            fig,
-            height=80 + 44 * len(ranking),
-            showlegend=False,
-            bargap=0.35,
-            margin=dict(l=8, r=48, t=8, b=8),
-        )
 
 # ---------------- Dados ----------------
 
