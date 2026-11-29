@@ -587,7 +587,7 @@ with tab_overview:
                     y=stats["y"],
                     orientation="h",
                     width=0.24,
-                    marker=dict(color=color, line=dict(color=color, width=1)),
+                    marker=dict(color=color, opacity=0.6, line=dict(color=color, width=1)),
                     hovertext=stats["hover"],
                     hoverinfo="text",
                     showlegend=False,
@@ -619,7 +619,7 @@ with tab_overview:
                     x=[v for row in stats.itertuples() for v in (row.med, row.med, None)],
                     y=[v for row in stats.itertuples() for v in (row.y - 0.12, row.y + 0.12, None)],
                     mode="lines",
-                    line=dict(color="rgba(0,0,0,0.35)", width=1.5),
+                    line=dict(color=color, width=1.5),
                     hoverinfo="skip", showlegend=False,
                 )
             )
