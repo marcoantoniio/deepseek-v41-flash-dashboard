@@ -541,33 +541,12 @@ with tab_overview:
 
         fig = go.Figure()
         for round_label, color, symbol, box_off, point_off in (
-            ("A frio (1ª)", COLD, "diamond", -0.16, -0.40),
-            ("A quente (2ª/3ª)", WARM, "circle", 0.16, 0.40),
+            ("A frio (1ª)", COLD, "diamond", -0.16, -0.60),
+            ("A quente (2ª/3ª)", WARM, "circle", 0.16, 0.60),
         ):
             subset = box_df[box_df["tipo_rodada"] == round_label]
             if subset.empty:
                 continue
-            fig.add_trace(
-                go.Box(
-                    x=subset["decode_tps"],
-                    y=subset["y_base"] + box_off,
-                    orientation="h",
-                    name=round_label,
-                    marker_color=color,
-                    line_color=color,
-                    boxpoints=False,
-                    hoveron="boxes",
-                    hoverinfo="skip",
-                    width=0.24,
-                    customdata=subset["label"],
-                    hovertemplate=(
-                        "<b>%{customdata}</b> · " + round_label + "<br>"
-                        "mediana %{median:.1f} tok/s<br>"
-                        "q1 %{q1:.1f} · q3 %{q3:.1f}<br>"
-                        "min %{min:.1f} · max %{max:.1f}<extra></extra>"
-                    ),
-                )
-            )
             fig.add_trace(
                 go.Scatter(
                     x=subset["decode_tps"],
@@ -581,6 +560,67 @@ with tab_overview:
                         "<b>%{customdata}</b> · " + round_label
                         + "<br>%{x:.1f} tok/s<extra></extra>"
                     ),
+                )
+            )
+            stats = (
+                subset.groupby("label")["decode_tps"]
+                .agg(
+                    lo="min", q1=lambda v: v.quantile(0.25), med="median",
+                    q3=lambda v: v.quantile(0.75), hi="max",
+                )
+                .reset_index()
+            )
+            stats["y"] = stats["label"].map(speed_index) + box_off
+            stats["hover"] = [
+                f"<b>{row.label}</b> · {round_label}<br>"
+                f"mediana {row.med:.1f} tok/s<br>"
+                f"q1 {row.q1:.1f} · q3 {row.q3:.1f}<br>"
+                f"min {row.lo:.1f} · max {row.hi:.1f}"
+                for row in stats.itertuples()
+            ]
+
+            # Caixa desenhada com barra: hover nativo, sem texto fixo.
+            fig.add_trace(
+                go.Bar(
+                    x=stats["q3"] - stats["q1"],
+                    base=stats["q1"],
+                    y=stats["y"],
+                    orientation="h",
+                    width=0.24,
+                    marker=dict(color=color, line=dict(color=color, width=1)),
+                    hovertext=stats["hover"],
+                    hoverinfo="text",
+                    showlegend=False,
+                )
+            )
+
+            wx, wy, cx, cy = [], [], [], []
+            for row in stats.itertuples():
+                wx += [row.lo, row.q1, None, row.q3, row.hi, None]
+                wy += [row.y, row.y, None, row.y, row.y, None]
+                cx += [row.lo, row.lo, None, row.hi, row.hi, None]
+                cy += [row.y - 0.07, row.y + 0.07, None, row.y - 0.07, row.y + 0.07, None]
+            fig.add_trace(
+                go.Scatter(
+                    x=wx, y=wy, mode="lines",
+                    line=dict(color=color, width=1.5),
+                    hoverinfo="skip", showlegend=False,
+                )
+            )
+            fig.add_trace(
+                go.Scatter(
+                    x=cx, y=cy, mode="lines",
+                    line=dict(color=color, width=1.5),
+                    hoverinfo="skip", showlegend=False,
+                )
+            )
+            fig.add_trace(
+                go.Scatter(
+                    x=[v for row in stats.itertuples() for v in (row.med, row.med, None)],
+                    y=[v for row in stats.itertuples() for v in (row.y - 0.12, row.y + 0.12, None)],
+                    mode="lines",
+                    line=dict(color=TEXT, width=1.5),
+                    hoverinfo="skip", showlegend=False,
                 )
             )
         fig.update_yaxes(
