@@ -12,7 +12,7 @@ import streamlit as st
 # --------------------------------------------------------------------------
 
 st.set_page_config(
-    page_title="DeepSeek V4.1 Flash — Dashboard de Quants",
+    page_title="Benchmark local de LLMs",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -29,6 +29,7 @@ FILES = {
     "UD-IQ3_S": "iq3_s.csv",
     "UD-Q3_K_XL + Q6": "q3_k_xl_q6.csv",
     "UD-Q4_K_XL + Q6": "q4_k_xl_q6.csv",
+    "Qwen3.8 (Ollama)": "qwen38_ollama.csv",
 }
 
 QUESTION_LABELS = {
@@ -155,8 +156,8 @@ all_questions = [
 ] + sorted(set(data["question_id"]) - set(QUESTION_LABELS))
 
 with st.sidebar:
-    st.title("📊 DeepSeek V4.1 Flash")
-    st.caption("Comparativo de quants Unsloth no Abyss · RTX 5090 32 GB + 64 GB")
+    st.title("📊 Benchmark local de LLMs")
+    st.caption("DeepSeek V4.1 Flash (Abyss) + Qwen3.8 (Ollama)")
     st.divider()
 
     selected_labels = st.multiselect(
@@ -197,9 +198,9 @@ best_score = ok_summary.loc[ok_summary["score"].idxmax()] if ok_summary["score"]
 
 st.markdown(
     """
-    <h1 style="margin-bottom:0;">DeepSeek V4.1 Flash</h1>
+    <h1 style="margin-bottom:0;">Benchmark local de LLMs</h1>
     <p style="color:#8b93a7;margin-top:4px;">
-      Benchmark de 5 perguntas × 3 rodadas por modelo
+      DeepSeek V4.1 Flash + Qwen3.8 · 5 perguntas × 3 rodadas
     </p>
     """,
     unsafe_allow_html=True,
@@ -571,7 +572,10 @@ with tab_quality:
         "Q3_K_XL e Q4_K_XL usam Engram Q6_K porque o MXFP8 não carrega no Abyss "
         "pré-compilado. Top-1/KL da tabela são do build stock MXFP8, com Q6_K "
         "a qualidade fica ligeiramente abaixo. O Q8_K_XL+Q6 é instável "
-        "(CUDA illegal access) e não entrou nos gráficos de performance."
+        "(CUDA illegal access) e não entrou nos gráficos de performance. "
+        "Qwen3.8 roda no Ollama (Q8_0, 2× RTX 3090) e não tem top-1/KL medidos; "
+        "a velocidade não é comparável 1:1 com o Abyss/5090, então ela aparece "
+        "nos gráficos de velocidade e fica fora do score."
     )
 
     st.subheader("Ranking por score composto")
@@ -734,18 +738,20 @@ with tab_data:
     st.divider()
     st.subheader("Metodologia")
     st.markdown(
-        """
-        - **Desenho:** 5 perguntas fixas × 3 repetições × 7 modelos = **105 requisições**.
+        f"""
+        - **Desenho:** 5 perguntas fixas × 3 repetições × {data['label'].nunique()} modelos = **{len(data)} requisições**.
         - **Perguntas:** chat curto, matemática (reasoning `high`), código, prosa longa e
           contexto + JSON (relatório de ~500 tokens). `max_tokens`: 128 / 768 / 512 / 512 / 256.
         - **Repetições:** a **1ª rodada é fria**, a **2ª/3ª usam cache de prompt**. As 5
           perguntas são as mesmas em todos os modelos, então a comparação é pareada.
         - **Sampling:** `temperature=0.0`, `top_p=1.0` (greedy/reprodutível).
         - **Métricas:** decode, TTFT, prefill, total, tokens e `finish_reason`.
-        - **Modelo base:** DeepSeek-V4.1-Flash-1017, quantizações Unsloth Dynamic.
-        - **Engine:** Abyss v1.3.192, engine CUDA pré-compilada.
-        - **Hardware:** RTX 5090 32 GB, 64 GB DDR5, NVMe Lexar NM790.
-        - **Decode:** `timings.predicted_per_second` do motor, não inclui prefill.
+        - **DeepSeek:** V4.1-Flash-1017, quantizações Unsloth Dynamic, engine Abyss v1.3.192,
+          RTX 5090 32 GB + 64 GB DDR5.
+        - **Qwen3.8:** 27,3B Q8_0, Ollama 0.35 em 2× RTX 3090 (48 GB), `num_ctx=8192`;
+          thinking ligado só na pergunta de matemática.
+        - **Decode:** DeepSeek via `timings.predicted_per_second` do Abyss; Qwen3.8 via
+          `eval_count / eval_duration` do Ollama. Nenhum inclui prefill.
         - **TTFT:** tempo até o primeiro token, inclui prefill e cache.
         - **Q3/Q4:** Engram Q6_K (161,3 GB), o stock MXFP8 não carrega no Abyss.
         - **Q8:** instável (CUDA illegal access), CSV inválido, fora dos gráficos.
@@ -754,5 +760,5 @@ with tab_data:
     )
     st.caption(
         "Dados em data/*.csv e data/qualidade.csv. "
-        "Fonte: bench_abyss.py (5 perguntas, 3 repetições)."
+        "Fonte: bench_abyss.py (DeepSeek) e bench_ollama.py (Qwen3.8)."
     )

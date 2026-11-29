@@ -8,3 +8,4 @@ deepseek-v4.1-flash-1017-q3kxl-q6,UD-Q3_K_XL + Q6,443.6,96.5,0.0204,,,ok,"Engram
 deepseek-v4.1-flash-1017-q4kxl-q6,UD-Q4_K_XL + Q6,459.2,98.2,0.009,,,ok,"Engram Q6_K, top-1/KL do stock MXFP8"
 deepseek-v4.1-flash-1017-q8kxl-q6,UD-Q8_K_XL + Q6,466.9,98.5,0.00476,,,instavel,"CUDA illegal access, CSV invalido"
 deepseek-v4.1-flash-1017-iq1s,UD-IQ1_S,233.0,82.8,0.457,95.3,36.52,nao_testado,
+qwen38:latest,Qwen3.8 (Ollama),30.0,,,,,ok,"Ollama 0.35, 2x RTX 3090, Q8_0, top-1/KL nao medidos"
