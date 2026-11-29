@@ -556,8 +556,16 @@ with tab_overview:
                     marker_color=color,
                     line_color=color,
                     boxpoints=False,
+                    hoveron="boxes",
+                    hoverinfo="skip",
                     width=0.24,
-                    hovertemplate="%{x:.1f} tok/s<extra></extra>",
+                    customdata=subset["label"],
+                    hovertemplate=(
+                        "<b>%{customdata}</b> · " + round_label + "<br>"
+                        "mediana %{median:.1f} tok/s<br>"
+                        "q1 %{q1:.1f} · q3 %{q3:.1f}<br>"
+                        "min %{min:.1f} · max %{max:.1f}<extra></extra>"
+                    ),
                 )
             )
             fig.add_trace(
@@ -568,7 +576,40 @@ with tab_overview:
                     name=round_label,
                     showlegend=False,
                     marker=dict(color=color, symbol=symbol, size=5, opacity=0.6),
-                    hovertemplate="%{x:.1f} tok/s<extra></extra>",
+                    customdata=subset["label"],
+                    hovertemplate=(
+                        "<b>%{customdata}</b> · " + round_label
+                        + "<br>%{x:.1f} tok/s<extra></extra>"
+                    ),
+                )
+            )
+            stats = (
+                subset.groupby("label")["decode_tps"]
+                .agg(
+                    lo="min", q1=lambda v: v.quantile(0.25), med="median",
+                    q3=lambda v: v.quantile(0.75), hi="max",
+                )
+                .reset_index()
+            )
+            stats["y"] = stats["label"].map(speed_index) + box_off
+            stats["hover"] = [
+                f"<b>{row.label}</b> · {round_label}<br>"
+                f"mediana {row.med:.1f} tok/s<br>"
+                f"q1 {row.q1:.1f} · q3 {row.q3:.1f}<br>"
+                f"min {row.lo:.1f} · max {row.hi:.1f}"
+                for row in stats.itertuples()
+            ]
+            fig.add_trace(
+                go.Bar(
+                    x=stats["q3"] - stats["q1"],
+                    base=stats["q1"],
+                    y=stats["y"],
+                    orientation="h",
+                    width=0.24,
+                    marker=dict(color="rgba(0,0,0,0)", line=dict(width=0)),
+                    text=stats["hover"],
+                    hovertemplate="%{text}<extra></extra>",
+                    showlegend=False,
                 )
             )
         fig.update_yaxes(
