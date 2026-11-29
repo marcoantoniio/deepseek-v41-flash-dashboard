@@ -556,31 +556,6 @@ with tab_quality:
             margin=dict(l=10, r=10, t=10, b=10),
         )
         st.plotly_chart(fig, width="stretch")
-        st.caption("Score é uma heurística, não substitui a escolha por objetivo (velocidade, qualidade ou disco).")
-
-    with st.expander("Como o score, o top-1 e o KL são calculados"):
-        st.markdown(
-            """
-            **Score composto (0–1):**
-            `score = 0,5 × (decode_médio / decode_do_mais_rápido) + 0,5 × (top-1 / 100)`
-
-            - A velocidade é normalizada pelo modelo mais rápido do filtro atual.
-            - O top-1 entra como fração: 98,2% vira 0,982.
-            - **0,935** = 93,5% do ideal ponderado (50% velocidade + 50% qualidade).
-              Exemplo: IQ1_M = 0,5 × 1,000 + 0,5 × 0,871 = 0,9355.
-            - É uma heurística, não inclui tamanho, TTFT ou acurácia de tarefa.
-
-            **Top-1:** em cada posição do texto, o modelo escolhe o próximo token
-            mais provável. O top-1 é a fração de posições em que a escolha do quant
-            coincide com a do modelo original. 98,2% = 982 de 1.000 posições.
-            É fidelidade ao original, não “98,2% de acertos” em tarefas.
-
-            **KL:** divergência entre a distribuição de probabilidades do quant e a
-            do original. 0 = idênticas, 0,009 é muito próximo. Não é porcentagem,
-            é uma medida relativa (quanto menor, melhor). Compare com 0,203 do
-            IQ2_XXS ou 0,457 do IQ1_S.
-            """
-        )
 
 # ---------------- Dados ----------------
 
