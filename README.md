@@ -20,7 +20,7 @@ Dashboard analítico em Streamlit para comparar:
 cd deepseek-v41-flash-dashboard
 python3.11 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/streamlit run app.py
+.venv/bin/python -m streamlit run app.py
 ```
 
 Abra `http://localhost:8501`.
