@@ -583,35 +583,6 @@ with tab_overview:
                     ),
                 )
             )
-            stats = (
-                subset.groupby("label")["decode_tps"]
-                .agg(
-                    lo="min", q1=lambda v: v.quantile(0.25), med="median",
-                    q3=lambda v: v.quantile(0.75), hi="max",
-                )
-                .reset_index()
-            )
-            stats["y"] = stats["label"].map(speed_index) + box_off
-            stats["hover"] = [
-                f"<b>{row.label}</b> · {round_label}<br>"
-                f"mediana {row.med:.1f} tok/s<br>"
-                f"q1 {row.q1:.1f} · q3 {row.q3:.1f}<br>"
-                f"min {row.lo:.1f} · max {row.hi:.1f}"
-                for row in stats.itertuples()
-            ]
-            fig.add_trace(
-                go.Bar(
-                    x=stats["q3"] - stats["q1"],
-                    base=stats["q1"],
-                    y=stats["y"],
-                    orientation="h",
-                    width=0.24,
-                    marker=dict(color="rgba(0,0,0,0)", line=dict(width=0)),
-                    text=stats["hover"],
-                    hovertemplate="%{text}<extra></extra>",
-                    showlegend=False,
-                )
-            )
         fig.update_yaxes(
             autorange="reversed",
             tickmode="array",
