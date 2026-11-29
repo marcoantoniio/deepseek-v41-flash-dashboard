@@ -514,17 +514,20 @@ with tab_overview:
                 orientation="h",
                 name=name,
                 marker=dict(color=color, line=dict(width=0)),
-                hovertemplate="%{x:.1f} tok/s<extra></extra>",
+                hovertemplate="%{fullData.name}: %{x:.1f} tok/s<extra></extra>",
             )
-        fig.update_yaxes(categoryorder="array", categoryarray=y_order, showline=False, showgrid=False, ticklabelstandoff=6)
-        fig.update_xaxes(title_text="tokens/s", rangemode="tozero")
+        fig.update_yaxes(
+            categoryorder="array", categoryarray=y_order,
+            showline=False, showgrid=False, showspikes=False, ticklabelstandoff=6,
+        )
+        fig.update_xaxes(title_text="tokens/s", rangemode="tozero", showspikes=False)
         show(
             fig,
             height=row_height,
             barmode="group",
             bargap=0.26,
             bargroupgap=0.06,
-            hovermode="y unified",
+            hovermode="closest",
             showlegend=False,
             margin=dict(l=8, r=8, t=16, b=8),
         )
