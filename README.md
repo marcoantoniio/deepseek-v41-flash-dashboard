@@ -25,6 +25,16 @@ python3.11 -m venv .venv
 
 Abra `http://localhost:8501`.
 
+## Cópia local no HD
+
+O projeto também está em:
+
+```
+/run/media/marcovalerio/HD/deepseek-v41-dashboard
+```
+
+Repo: `https://github.com/marcoantoniio/deepseek-v41-flash-dashboard`
+
 ## Dados
 
 - `data/iq1_m.csv`, `iq2_xxs.csv`, `q2_k_xl.csv`, `iq3_xxs.csv`, `iq3_s.csv`,
